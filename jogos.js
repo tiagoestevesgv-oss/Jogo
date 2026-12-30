@@ -15,7 +15,7 @@ var NIVEIS = { f: { nome: 'Fácil' }, m: { nome: 'Médio' }, d: { nome: 'Difíci
 var TIMES = ['Azul', 'Vermelho', 'Verde', 'Amarelo'];
 var DURACAO = { nomes: ['Curta', 'Normal', 'Longa'], letra: [8, 12, 20], pistas: [6, 10, 15], mimica: [3, 5, 8], verdade: [3, 5, 8] };
 var POR_TIME = { mimica: 1, verdade: 1 }; // nestes, a duração conta as vezes de cada time
-var TEMPO = { letra: { f: 25, m: 15, d: 12 }, pistas: { f: 30, m: 30, d: 30 }, mimica: { f: 45, m: 45, d: 45 }, verdade: { f: 30, m: 30, d: 30 } }; // segundos
+var TEMPO = { letra: { f: 25, m: 15, d: 12 }, pistas: { f: 35, m: 35, d: 35 }, mimica: { f: 45, m: 45, d: 45 }, verdade: { f: 35, m: 35, d: 35 } }; // segundos
 
 // Fatos que também viram carta do 3 Pistas: modelo do fato -> [tipo, dica, qual parte é a resposta (0 assunto, 1 resposta)]
 var CARTAS = {

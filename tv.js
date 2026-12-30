@@ -9,12 +9,12 @@ function abrirTV() {
   }
   escala(); addEventListener('resize', escala);
 
-  try { var a = JSON.parse(localStorage.getItem('algazarra4')); if (a && Date.now() - a.em < 36e5) S = a.S; } catch (e) {}
+  try { var a = JSON.parse(localStorage.getItem('algazarra5')); if (a && Date.now() - a.em < 36e5) S = a.S; } catch (e) {}
   if (!S) S = novoEstado();
   if (!Sala.valida(S.cod || '')) S.cod = Sala.nova(Math.floor(Math.random() * Sala.total));
   function temCel() { return no && !!S.apr && Date.now() - celEm < 14000; }
   P = Jogo(S, som, temCel);
-  function guardar() { try { localStorage.setItem('algazarra4', JSON.stringify({ em: Date.now(), S: S })); } catch (e) {} }
+  function guardar() { try { localStorage.setItem('algazarra5', JSON.stringify({ em: Date.now(), S: S })); } catch (e) {} }
 
   // ---------- som (os navegadores só liberam depois do primeiro toque) ----------
   function ligarSom() { var A = window.AudioContext || window.webkitAudioContext; if (!A) return; if (!ctx) ctx = new A(); if (ctx.state === 'suspended') ctx.resume(); }
