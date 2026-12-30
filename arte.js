@@ -1,0 +1,17 @@
+// Desenhos em SVG
+var TINTA = '#1d1330', COR = ['#1b46d6', '#e0317f', '#118a4e', '#7a35c9', '#d95300', '#0a7f93', '#a3271b', '#4c5a13', '#8a4b12', '#b0128f', '#2c6a9b', '#50446b'];
+function esc(s) { return String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+var ARTE = {
+  letra: '<svg viewBox="0 0 200 150" aria-hidden="true"><g stroke="#1d1330" stroke-width="5" stroke-linejoin="round"><path d="M88 47l-44 12c-14 4-14 34 0 38l44 12z" fill="#fff6e3"/><path d="M52 99l8 32c2 8 20 6 18-3l-6-24z" fill="#e8321c"/><path d="M88 47l50-31v124l-50-31z" fill="#ffc81e"/><path d="M88 80v29l50 31V96z" fill="#f29a00" stroke="none"/><path d="M88 47l50-31v124l-50-31z" fill="none"/><ellipse cx="138" cy="78" rx="13" ry="62" fill="#e8321c"/><path d="M164 44l22-14M170 78h24M164 112l22 14" fill="none" stroke="#fff6e3" stroke-width="9" stroke-linecap="round"/></g></svg>',
+  mimica: '<svg viewBox="0 0 200 150" aria-hidden="true"><g stroke="#1d1330" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M56 150c0-26 18-38 44-38s44 12 44 38z" fill="#fff"/><path d="M61 128h78M58 143h84" stroke-width="7"/><path d="M64 60c0 34 14 58 36 58s36-24 36-58z" fill="#fff6e3"/><path d="M118 60c0 30-6 48-18 58 22 0 36-24 36-58z" fill="#f3d9c0" stroke="none"/><path d="M64 60c0 34 14 58 36 58s36-24 36-58" fill="none"/><path d="M56 60c-2-34 24-46 48-44 30 2 42 22 40 44-30-10-60-10-88 0z" fill="#e8321c"/><circle cx="103" cy="14" r="6" fill="#e8321c"/><path d="M84 68v18M116 68v18" stroke-width="6"/><path d="M91 100q9 7 18 0" fill="none"/><g fill="#fff"><path d="M12 92V58c0-8 10-8 10 0V48c0-8 10-8 10 0v8c0-7 10-7 10 1v22l6-7c6-5 11 2 7 7l-13 23c-5 8-30 8-30-10z"/><path d="M188 92V58c0-8-10-8-10 0V48c0-8-10-8-10 0v8c0-7-10-7-10 1v22l-6-7c-6-5-11 2-7 7l13 23c5 8 30 8 30-10z"/></g></g></svg>',
+  batata: '<svg viewBox="0 0 200 150" aria-hidden="true"><g stroke="#1d1330" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path class="fogo" d="M52 84C38 50 62 46 60 18c18 8 22 22 24 32 6-16 16-24 14-46 26 14 30 34 30 48 6-6 8-14 8-22 20 20 22 40 10 62z" fill="#e8321c"/><path class="fogo" d="M76 84c-6-20 8-24 12-40 8 8 12 14 14 22 4-6 8-10 10-18 14 14 14 24 8 38z" fill="#ffe14a" stroke="none"/><path d="M42 104c0-28 28-44 62-42 34 1 58 18 56 44-2 24-28 38-60 38-34 0-58-14-58-40z" fill="#c98442"/><path d="M50 122c30 12 80 8 108-26 6 28-18 48-58 48-24 0-42-8-50-22z" fill="#a4622b" stroke="none"/><path d="M42 104c0-28 28-44 62-42 34 1 58 18 56 44-2 24-28 38-60 38-34 0-58-14-58-40z" fill="none"/><path d="M78 90v11M122 90v11" stroke-width="8"/><ellipse cx="100" cy="117" rx="10" ry="9" fill="#5b1520"/><path d="M68 80l12 5M132 80l-12 5M56 104l5 2M140 118l5-3M90 75l5 1"/></g></svg>'
+};
+function bandeirinhas() {
+  var c = ['#ffc81e', '#1b46d6', '#fff6e3', '#ff8fc0', '#17a35d'], s = '', y, n = 18;
+  for (var i = 0; i < n; i++) {
+    var x = i * 56 + 6, f = ((i % 6) + 0.5) / 6; y = 10 + 76 * f * (1 - f);
+    s += '<path d="M' + x + ' ' + y + 'h40v52l-20-15-20 15z" fill="' + c[i % 5] + '"/>';
+  }
+  return '<svg class="varal" viewBox="0 0 1008 90" aria-hidden="true">' + s + '<path d="M0 8Q168 48 336 8T672 8 1008 8" fill="none"/><path d="M0 8Q168 48 336 8Q504 48 672 8Q840 48 1008 8" fill="none" stroke="#1d1330" stroke-width="4"/></svg>';
+}
+function bola(p, extra) { return '<i class="bola ' + (extra || '') + '" style="background:' + COR[p.c % COR.length] + '">' + esc(p.n.charAt(0).toUpperCase()) + '</i>'; }
