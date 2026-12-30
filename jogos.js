@@ -17,23 +17,70 @@ var DURACAO = { nomes: ['Curta', 'Normal', 'Longa'], letra: [8, 12, 20], pistas:
 var POR_TIME = { mimica: 1, verdade: 1 }; // nestes, a duração conta as vezes de cada time
 var TEMPO = { letra: { f: 25, m: 15, d: 12 }, pistas: { f: 30, m: 30, d: 30 }, mimica: { f: 45, m: 45, d: 45 }, verdade: { f: 30, m: 30, d: 30 } }; // segundos
 
-// Junta o conteúdo extra. Sempre no fim das listas, para não bagunçar o que já saiu.
+// Fatos que também viram carta do 3 Pistas: modelo do fato -> [tipo, dica, qual parte é a resposta (0 assunto, 1 resposta)]
+var CARTAS = {
+  'A capital $ é #': ['Sou uma capital', 'Sou a capital $', 1],
+  'O autor ou a autora de “$” é #': ['Sou um livro ou uma peça', 'Quem me escreveu foi #', 0],
+  'O diretor de “$” é #': ['Sou um filme', 'Quem me dirigiu foi #', 0],
+  'Quem compôs “$” foi #': ['Sou uma música ou uma ópera', 'Quem me compôs foi #', 0],
+  'O símbolo químico $ é #': ['Sou um elemento químico', 'Meu símbolo é #', 0],
+  'O país que tem $ é #': ['Sou um lugar famoso', 'O país onde fico é #', 0],
+  'O medo $ se chama #': ['Sou um medo', 'Sou o medo $', 1],
+  'O médico que cuida $ é o #': ['Sou um médico', 'Cuido $', 1],
+  'Na mitologia grega, $ é #': ['Sou da mitologia grega', 'Sou #', 0],
+  'A palavra “$” quer dizer #': ['Sou uma palavra difícil', 'Quero dizer: #', 0],
+  'Em inglês, $ se diz “#”': ['Sou uma palavra do dia a dia', 'Em inglês, sou “#”', 0],
+  'O filhote $ se chama #': ['Sou um filhote', 'Sou o filhote $', 1],
+  'Um grupo de $ se chama #': ['Sou um grupo', 'Sou um grupo de $', 1],
+  'A moeda $ é #': ['Sou uma moeda', 'Sou o dinheiro $', 1],
+  'O contrário de $ é #': ['Sou uma palavra', 'Sou o contrário de $', 1],
+  'O feminino de $ é #': ['Sou uma palavra feminina', 'Meu masculino é $', 1]
+};
+// Junta o conteúdo extra, sem repetir nada dentro do mesmo nível.
 (function () {
+  function preenche(m, x) { return m.replace('$', function () { return x[0]; }).replace('#', function () { return x[1]; }); }
+  function separa(x) { // 'assunto=certo~falso' ou só 'certo~falso'
+    var i = x.lastIndexOf('='), r = x.slice(i + 1).split('~');
+    return [i < 0 ? r[0] : x.slice(0, i), r[0], r[1]];
+  }
   Object.keys(NIVEIS).forEach(function (n) {
-    var P = PALAVRAS, M = [];
-    MAIS_PISTAS[n].forEach(function (g) {
-      g[1].split('|').forEach(function (x) {
-        var c = x.split('='), r = c[0], l = r.replace(/[^0-9A-Za-zÀ-ÿ]/g, ''), w = r.split(' ').length;
-        P.pistas[n].push({ r: r, p: [g[0] + (w > 1 ? ', com ' + w + ' palavras' : ', com ' + l.length + ' letras'), c[1], 'Começo com ' + l.charAt(0).toUpperCase() + ' e termino com ' + l.charAt(l.length - 1).toUpperCase()] });
-        if (g[2]) M.push(r);
+    var P = PALAVRAS, X = EXTRA[n], M = [], quem = [], visto = {};
+    function novo(jogo, x) { var k = jogo + x.toLowerCase(); if (visto[k]) return false; return visto[k] = true; }
+    function pista(tipo, dica, r) {
+      if (!novo('p', r)) return;
+      var l = r.replace(/[^0-9A-Za-zÀ-ÿ]/g, ''), w = r.split(' ').length;
+      P.pistas[n].push({ r: r, p: [tipo + (w > 1 ? ', com ' + w + ' palavras' : ', com ' + l.length + ' letras'), dica, 'Começo com ' + l.charAt(0).toUpperCase() + ' e termino com ' + l.charAt(l.length - 1).toUpperCase()] });
+    }
+    function tema(t, l) { if (novo('l', t)) P.letra[n].push(l ? t + ':' + l : t); }
+    P.pistas[n].forEach(function (c) { novo('p', c.r); });
+    P.mimica[n].forEach(function (c) { novo('m', c); });
+    P.letra[n].forEach(function (c) { novo('l', c.split(':')[0]); });
+
+    MAIS_PISTAS[n].concat(X.pistas).forEach(function (g) {
+      var l = g[1].split('|').map(function (x) { var c = x.split('='); return [c[1], c[0]]; });
+      l.forEach(function (c) { pista(g[0], c[0], c[1]); if (g[2]) M.push(c[1]); quem.push({ m: 'A dica “$” fala de: #', x: c, l: l }); });
+    });
+    FATOS[n].concat(X.fatos).forEach(function (g) {
+      var l = g[1].split('|').map(separa), c = CARTAS[g[0]];
+      l.forEach(function (x) {
+        if (novo('v', g[0] + x[0])) P.verdade[n].push({ m: g[0], x: x, l: l });
+        if (!c) return;
+        var r = x[c[2]].replace(/^(o|a|os|as|do|da|de) /, '');
+        var dica = preenche(c[1], x);
+        if (r.split(' ').some(function (w) { return w.length > 4 && dica.indexOf(w) >= 0; })) return; // entregaria a resposta
+        pista(c[0], dica, r.charAt(0).toUpperCase() + r.slice(1));
       });
     });
-    M.concat(MAIS_MIMICA[n].split('|')).forEach(function (x) { if (P.mimica[n].indexOf(x) < 0) P.mimica[n].push(x); });
-    P.letra[n] = P.letra[n].concat(MAIS_LETRA[n].split('|'));
-    MAIS_TEMAS[n].forEach(function (g) { g[1].split('|').forEach(function (x) { P.letra[n].push(x + ':' + g[0]); }); });
-    FATOS[n].forEach(function (g) {
-      var l = g[1].split('|').map(function (x) { var i = x.lastIndexOf('='); return [x.slice(0, i), x.slice(i + 1)]; });
-      l.forEach(function (x) { P.verdade[n].push({ m: g[0], x: x, l: l }); });
+    // O que falta para mil no Verdade ou Mentira vem das dicas do 3 Pistas, espalhado por todos os grupos.
+    var falta = Math.min(quem.length, Math.max(0, 1010 - P.verdade[n].length));
+    for (var i = 0; i < falta; i++) P.verdade[n].push(quem[Math.floor(i * quem.length / falta)]);
+
+    M.concat(MAIS_MIMICA[n].split('|'), X.mimica.split('|')).forEach(function (x) { if (novo('m', x)) P.mimica[n].push(x); });
+    MAIS_LETRA[n].split('|').forEach(function (x) { x = x.split(':'); tema(x[0], x[1]); });
+    MAIS_TEMAS[n].forEach(function (g) { g[1].split('|').forEach(function (x) { tema(x, g[0]); }); });
+    X.temas.forEach(function (g) {
+      var l = g[1].split('|');
+      g[0].forEach(function (t) { l.forEach(function (x) { tema(t.replace('$', x).replace('de o ', 'do ').replace('de a ', 'da '), 'ABCDEFLMPRSTV'); }); });
     });
   });
 })();
@@ -43,7 +90,8 @@ function frase(c) {
   function monta(r) { return c.m.replace('$', function () { return c.x[0]; }).replace('#', function () { return r; }); }
   var certo = c.x[1], n, o;
   if (Math.random() < .5) return { q: monta(certo), v: true, e: '' };
-  if (/^\d+$/.test(certo)) {
+  if (c.x[2]) n = c.x[2];
+  else if (/^\d+$/.test(certo)) {
     n = +certo; o = n > 1000 ? 3 + Math.floor(Math.random() * 12) : 1 + Math.floor(Math.random() * 2);
     n = String(n > 1900 || (n > 2 && Math.random() < .5) ? n - o : n + o);
   } else { o = c.l.filter(function (x) { return x[1] !== certo; }); n = o[Math.floor(Math.random() * o.length)][1]; }
@@ -56,7 +104,8 @@ function Jogo(S, som, temCel) {
   function agora() { return Date.now(); }
   function tira(chave, l) {
     var u = S.usadas[chave] || (S.usadas[chave] = []), livres = [];
-    for (var i = 0; i < l.length; i++) if (u.indexOf(i) < 0) livres.push(i);
+    var ja = {}, i; for (i = 0; i < u.length; i++) ja[u[i]] = 1;
+    for (i = 0; i < l.length; i++) if (!ja[i]) livres.push(i);
     if (!livres.length) { livres = l.map(function (_, k) { return k; }); u.length = 0; }
     var x = livres[Math.floor(Math.random() * livres.length)];
     u.push(x); return l[x];
