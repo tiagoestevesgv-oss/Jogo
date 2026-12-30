@@ -17,6 +17,38 @@ var DURACAO = { nomes: ['Curta', 'Normal', 'Longa'], letra: [8, 12, 20], pistas:
 var POR_TIME = { mimica: 1, verdade: 1 }; // nestes, a duração conta as vezes de cada time
 var TEMPO = { letra: { f: 25, m: 15, d: 12 }, pistas: { f: 30, m: 30, d: 30 }, mimica: { f: 45, m: 45, d: 45 }, verdade: { f: 30, m: 30, d: 30 } }; // segundos
 
+// Junta o conteúdo extra. Sempre no fim das listas, para não bagunçar o que já saiu.
+(function () {
+  Object.keys(NIVEIS).forEach(function (n) {
+    var P = PALAVRAS, M = [];
+    MAIS_PISTAS[n].forEach(function (g) {
+      g[1].split('|').forEach(function (x) {
+        var c = x.split('='), r = c[0], l = r.replace(/[^0-9A-Za-zÀ-ÿ]/g, ''), w = r.split(' ').length;
+        P.pistas[n].push({ r: r, p: [g[0] + (w > 1 ? ', com ' + w + ' palavras' : ', com ' + l.length + ' letras'), c[1], 'Começo com ' + l.charAt(0).toUpperCase() + ' e termino com ' + l.charAt(l.length - 1).toUpperCase()] });
+        if (g[2]) M.push(r);
+      });
+    });
+    M.concat(MAIS_MIMICA[n].split('|')).forEach(function (x) { if (P.mimica[n].indexOf(x) < 0) P.mimica[n].push(x); });
+    P.letra[n] = P.letra[n].concat(MAIS_LETRA[n].split('|'));
+    FATOS[n].forEach(function (g) {
+      var l = g[1].split('|').map(function (x) { var i = x.lastIndexOf('='); return [x.slice(0, i), x.slice(i + 1)]; });
+      l.forEach(function (x) { P.verdade[n].push({ m: g[0], x: x, l: l }); });
+    });
+  });
+})();
+// Um fato vira frase verdadeira ou mentirosa na hora do sorteio.
+function frase(c) {
+  if (!c.m) return c;
+  function monta(r) { return c.m.replace('$', function () { return c.x[0]; }).replace('#', function () { return r; }); }
+  var certo = c.x[1], n, o;
+  if (Math.random() < .5) return { q: monta(certo), v: true, e: '' };
+  if (/^\d+$/.test(certo)) {
+    n = +certo; o = n > 1000 ? 3 + Math.floor(Math.random() * 12) : 1 + Math.floor(Math.random() * 2);
+    n = String(n > 1900 || (n > 2 && Math.random() < .5) ? n - o : n + o);
+  } else { o = c.l.filter(function (x) { return x[1] !== certo; }); n = o[Math.floor(Math.random() * o.length)][1]; }
+  return { q: monta(n), v: false, e: 'O certo é: ' + monta(certo) };
+}
+
 function novoEstado() { return { cod: '', tela: 'inicio', jogo: 'pistas', nivel: 'f', times: 2, dur: 1, g: null, usadas: {} }; }
 
 function Jogo(S, som, temCel) {
@@ -44,7 +76,7 @@ function Jogo(S, som, temCel) {
     if (g.rod >= total()) { S.tela = 'fim'; g.fim = 0; som('fim'); return; }
     g.rod++; g.ganhou = -1; g.vale = 0; g.rev = false; g.time = (g.rod - 1) % S.times;
     if (S.jogo === 'mimica') { g.pal = carta(); relogio('chama', 0); }
-    if (S.jogo === 'verdade') { c = carta(); g.q = c.q; g.v = c.v; g.e = c.e; relogio('vale', tempo()); }
+    if (S.jogo === 'verdade') { c = frase(carta()); g.q = c.q; g.v = c.v; g.e = c.e; relogio('vale', tempo()); }
     if (S.jogo === 'pistas') { c = carta(); g.pal = c.r; g.p = c.p; g.n = 1; relogio('vale', tempo()); }
     if (S.jogo === 'letra') { sortearTema(); relogio('vale', tempo()); }
     som('inicio');

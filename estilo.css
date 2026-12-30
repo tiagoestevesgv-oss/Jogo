@@ -131,3 +131,4 @@ header>b{margin-right:1.4rem;font-weight:800}
 .botoes{display:flex;flex-wrap:wrap;margin-left:-5px;margin-right:-5px}
 .mao .botoes button{margin:0 5px 10px;flex:1 1 90%}
 .mao .botoes .t0,.mao .botoes .t1,.mao .botoes .t2,.mao .botoes .t3,.mao .botoes .sim,.mao .botoes .nao{flex:1 1 40%;padding:10px 8px;font-size:19px}
+.tv main .resposta.longa{font-size:4rem}
