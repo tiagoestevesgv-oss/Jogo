@@ -43,24 +43,33 @@ var CARTAS = {
     var i = x.lastIndexOf('='), r = x.slice(i + 1).split('~');
     return [i < 0 ? r[0] : x.slice(0, i), r[0], r[1]];
   }
+  // Temas antigos que dependem de opinião ficam de fora: só vale o que dá para conferir na hora.
+  var VAGO = new RegExp('^Coisa que (o|a|não|combina|lembra|dá|irrita|faz|parece|todo|só|atrapalha|ninguém|estraga|melhora|mãe|pai|irmão|professor|assusta|cansa|vicia|adulto|tira|envelhece|criança|acaba|some|aumenta|custa|valoriza|demora|cheira|é cara|dói|coça|arde|anda|some|brilha|suja|corre|cresce)( |$)' +
+    '|^Coisa que se (bebe ou come|diz|fala|esconde|promete|esquece|perde|faz|pede|inventa|finge|sonha|deseja|sente|ganha|empresta|aprende|conta|leva|deixa|evita|adia|troca|quer|espera|procura|jura|apaga)( |$)' +
+    '|^Coisa (em que|estranha|maior|menor|bonita|feia|nojenta|engraçada|gostosa|cara|barata|nova|velha|fofa|grande|pequena|comprida|pesada|leve|rápida|lenta|silenciosa|barulhenta|fedida|de menino|de velório|de banheiro público|da cozinha da avó)( |$)' +
+    '|^(Presente|Nome para|Nome (antigo|que|de (gente|tia))|Adjetivo|Sentimento|Motivo|Desculpa|Qualidade|Defeito|Estado de|Mentira|Mania|Medo|Castigo|Assunto|Pergunta|Cantada|Apelido|Superstição|Conta para|Pecado|Título|Moda|Expressão|Aparelho|Lugar (que|onde|para)|Cidade para|Prato para|Palavra (que (o|a|resume|só|engana|impressiona|saiu)|de quem|difícil|do Enem)|Ingrediente (caro|de cozinha chique)|Comida (de fim|que (era|lembra|divide|nem|demora|criança))|Profissão (que (não|exige|dá|ninguém|todo)|antiga))( |$)' +
+    '|queria|estranh|gosta|fofinho|dá medo|curto|comprido|em cinco minutos|Animal pequeno|Bicho grande|corre rápido|anda devagar|inventad' +
+    '|^Palavra (bonita|engraçada|feia|fofa|chique|que (todo|vira))|começa a festa|^Nome de (tio|boneca|robô|pirata|monstro|cavalo|peixe|papagaio|ursinho|amigo|professor|princesa)|^Lugar (barulhento|silencioso|frio|quente|com fila|aonde|histórico)' +
+    '|^Profissão (divertida|perigosa|do futuro|que (a |ganha))|que divide|que avó|num encontro|engorda|gases|que mora|^Verbo que cansa|que se dá |por apego|exibir|nunca se usa|sem ler|sonega|terceiriza|^Cidade cara|de hospital$|de domingo|dentes grandes|que mancha|dormir melhor|entrevista|Coisa (áspera|lisa|dura|mole|macia)$');
   Object.keys(NIVEIS).forEach(function (n) {
-    var P = PALAVRAS, X = EXTRA[n], M = [], quem = [], visto = {};
+    var P = PALAVRAS, X = EXTRA[n], M = [], visto = {};
     function novo(jogo, x) { var k = jogo + x.toLowerCase(); if (visto[k]) return false; return visto[k] = true; }
     function pista(tipo, dica, r) {
       if (!novo('p', r)) return;
       var l = r.replace(/[^0-9A-Za-zÀ-ÿ]/g, ''), w = r.split(' ').length;
       P.pistas[n].push({ r: r, p: [tipo + (w > 1 ? ', com ' + w + ' palavras' : ', com ' + l.length + ' letras'), dica, 'Começo com ' + l.charAt(0).toUpperCase() + ' e termino com ' + l.charAt(l.length - 1).toUpperCase()] });
     }
-    function tema(t, l) { if (novo('l', t)) P.letra[n].push(l ? t + ':' + l : t); }
+    function tema(t, l, ok) { if ((ok || !VAGO.test(t)) && novo('l', t)) P.letra[n].push(l ? t + ':' + l : t); }
     P.pistas[n].forEach(function (c) { novo('p', c.r); });
     P.mimica[n].forEach(function (c) { novo('m', c); });
+    P.letra[n] = P.letra[n].filter(function (c) { return !VAGO.test(c.split(':')[0]); });
     P.letra[n].forEach(function (c) { novo('l', c.split(':')[0]); });
 
     MAIS_PISTAS[n].concat(X.pistas).forEach(function (g) {
       var l = g[1].split('|').map(function (x) { var c = x.split('='); return [c[1], c[0]]; });
-      l.forEach(function (c) { pista(g[0], c[0], c[1]); if (g[2]) M.push(c[1]); quem.push({ m: 'A dica “$” fala de: #', x: c, l: l }); });
+      l.forEach(function (c) { pista(g[0], c[0], c[1]); if (g[2]) M.push(c[1]); });
     });
-    FATOS[n].concat(X.fatos).forEach(function (g) {
+    FATOS[n].concat(X.fatos, FRASES[n]).forEach(function (g) {
       var l = g[1].split('|').map(separa), c = CARTAS[g[0]];
       l.forEach(function (x) {
         if (novo('v', g[0] + x[0])) P.verdade[n].push({ m: g[0], x: x, l: l });
@@ -71,16 +80,12 @@ var CARTAS = {
         pista(c[0], dica, r.charAt(0).toUpperCase() + r.slice(1));
       });
     });
-    // O que falta para mil no Verdade ou Mentira vem das dicas do 3 Pistas, espalhado por todos os grupos.
-    var falta = Math.min(quem.length, Math.max(0, 1010 - P.verdade[n].length));
-    for (var i = 0; i < falta; i++) P.verdade[n].push(quem[Math.floor(i * quem.length / falta)]);
-
     M.concat(MAIS_MIMICA[n].split('|'), X.mimica.split('|')).forEach(function (x) { if (novo('m', x)) P.mimica[n].push(x); });
     MAIS_LETRA[n].split('|').forEach(function (x) { x = x.split(':'); tema(x[0], x[1]); });
     MAIS_TEMAS[n].forEach(function (g) { g[1].split('|').forEach(function (x) { tema(x, g[0]); }); });
-    X.temas.forEach(function (g) {
+    X.temas.concat(TEMAS[n]).forEach(function (g) {
       var l = g[1].split('|');
-      g[0].forEach(function (t) { l.forEach(function (x) { tema(t.replace('$', x).replace('de o ', 'do ').replace('de a ', 'da '), 'ABCDEFLMPRSTV'); }); });
+      g[0].forEach(function (t) { l.forEach(function (x) { tema(t.replace('$', x).replace('de o ', 'do ').replace('de a ', 'da '), g[2] || 'ABCDEFLMPRST', TEMAS[n].indexOf(g) >= 0); }); });
     });
   });
 })();
