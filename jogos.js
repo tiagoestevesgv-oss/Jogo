@@ -1,220 +1,129 @@
-// Regras dos jogos. A TV é a dona do estado (S), que é JSON puro: dá para recarregar a página no meio.
-var TIMES = ['Azul', 'Rosa', 'Verde', 'Roxo', 'Laranja'];
+// Regras. A tela da TV é a dona do estado (S), que é JSON puro: dá para recarregar no meio do jogo.
+// Ninguém se cadastra: quem está com o controle marca os pontos.
+var ORDEM = ['batata', 'pistas', 'mimica', 'letra'];
 var JOGOS = {
-  letra: { nome: 'Solta a Letra!', min: 2, max: 12, times: 0,
-    curto: 'Aperte uma letra sua e grite uma palavra da categoria.',
-    como: ['Leia a categoria na TV e ache uma palavra com uma das suas letras.', 'Toque na letra antes dos outros e grite em 5 segundos.', 'A turma vota. Valeu: menos uma carta. Não valeu: mais uma. Quem zerar vence.'] },
-  mimica: { nome: 'Mímica', min: 4, max: 16, times: 2,
-    curto: 'Atue sem abrir a boca e faça seu time adivinhar.',
-    como: ['Só quem atua vê a palavra, no próprio celular.', 'Nada de falar, fazer som ou mexer os lábios.', 'Acerto vale 10, pular custa 2. O outro time pode contestar.'] },
-  batata: { nome: 'Batata Quente', min: 4, max: 16, times: 5,
-    curto: 'Descreva, acerte e passe a batata antes que ela exploda.',
-    como: ['Descreva a palavra do celular sem dizer ela nem parte dela.', 'Seu time acertou? A batata pula para o próximo time.', 'Acerto vale 10, pular custa 2. Explodiu na sua mão: menos 10.'] }
+  batata: { nome: 'Batata Quente', curto: 'Fale uma coisa do tema e passe adiante antes de explodir.',
+    como: ['Façam uma roda e peguem um objeto macio para ser a batata.', 'Quem está com ela fala algo do tema e passa. Não vale repetir.', 'Ninguém sabe quando ela explode. Quem estiver segurando paga a prenda!'] },
+  pistas: { nome: '3 Pistas', curto: 'Descubra o que é. Quanto menos pistas, mais pontos.',
+    como: ['A TV mostra uma pista de cada vez, da mais difícil para a mais fácil.', 'O time que souber grita a resposta. Cada time tem um chute por pista.', 'Acertou na 1ª pista vale 3 pontos, na 2ª vale 2 e na 3ª vale 1.'] },
+  mimica: { nome: 'Mímica', curto: 'Uma pessoa atua em silêncio e o time adivinha.',
+    como: ['O time escolhe quem vai atuar. Os outros fecham os olhos.', 'A palavra aparece na TV por alguns segundos e some.', 'Um som avisa que já pode olhar. Acertou antes do tempo, 1 ponto.'] },
+  letra: { nome: 'Solta a Letra', curto: 'Grite primeiro uma palavra com a letra que saiu.',
+    como: ['A TV mostra um tema e uma letra.', 'Todo mundo joga ao mesmo tempo: grite uma palavra que comece com ela.', 'O time de quem gritou primeiro leva o ponto.'] }
 };
-var OPCOES = {
-  letra: { cartas: [3, 5, 7] },
-  mimica: { rodadas: [2, 3, 5], tempo: [45, 60, 90] },
-  batata: { rodadas: [3, 5, 7], tempo: [45, 60, 90], times: [2, 3, 4, 5] }
-};
-var LETRAS = 'AAABBCCCDDEEFFGGIJLLMMMNOPPPRRSSSTTTV'.split('');
+var NIVEIS = { f: { nome: 'Fácil', idade: 'Crianças a partir de 7 anos' }, m: { nome: 'Médio', idade: 'Acima de 14 anos' }, d: { nome: 'Difícil', idade: 'Adultos, 18 anos ou mais' } };
+var TIMES = ['Azul', 'Vermelho', 'Verde', 'Amarelo'];
+var DURACAO = { nomes: ['Curta', 'Normal', 'Longa'], letra: [8, 12, 20], pistas: [6, 10, 15], mimica: [3, 5, 8] }; // na mímica, vezes por time
+var TEMPO = { letra: { f: 25, m: 15, d: 12 }, pistas: { f: 25, m: 20, d: 20 }, mimica: { f: 90, m: 60, d: 60 }, olhar: { f: 8, m: 6, d: 6 }, bomba: { f: [25, 55], m: [20, 45], d: [15, 40] } };
 
-function sorteia(l) { return l[Math.floor(Math.random() * l.length)]; }
+function novoEstado() { return { cod: '', tela: 'inicio', jogo: 'batata', nivel: 'f', times: 2, dur: 1, g: null, usadas: {} }; }
 
-function Partida(S, som) {
+function Jogo(S, som, temCel) {
   function agora() { return Date.now(); }
-  function jog(id) { return S.js.filter(function (p) { return p.id === id; })[0]; }
-  function ligados() { return S.js.filter(function (p) { return p.on; }); }
-  function doTime(t) { return S.js.filter(function (p) { return p.t === t; }); }
-  function chefe() { return ligados()[0] || S.js[0]; }
-  function nTimes() {
-    if (S.jogo === 'mimica') return 2;
-    if (S.jogo === 'batata') return Math.max(2, Math.min(S.cfg.batata.times, Math.floor(S.js.length / 2)));
-    return 0;
+  function tira(chave, l) {
+    var u = S.usadas[chave] || (S.usadas[chave] = []), livres = [];
+    for (var i = 0; i < l.length; i++) if (u.indexOf(i) < 0) livres.push(i);
+    if (!livres.length) { livres = l.map(function (_, k) { return k; }); u.length = 0; }
+    var x = livres[Math.floor(Math.random() * livres.length)];
+    u.push(x); return l[x];
   }
-  function menorTime() {
-    var n = nTimes() || 2, m = 0;
-    for (var i = 1; i < n; i++) if (doTime(i).length < doTime(m).length) m = i;
-    return m;
-  }
-  function dividir(embaralha) {
-    var n = nTimes(), l = S.js.slice();
-    if (!n) return;
-    if (embaralha) l.sort(function () { return Math.random() - 0.5; });
-    l.forEach(function (p, i) { p.t = i % n; });
-  }
-  function semRepetir(chave, lista) {
-    var u = S.usadas[chave] || (S.usadas[chave] = []);
-    var livre = lista.filter(function (x) { return u.indexOf(x) < 0; });
-    if (!livre.length) { u.length = 0; livre = lista; }
-    var x = sorteia(livre); u.push(x); return x;
-  }
-  function palavra() {
-    var g = S.g, cat = sorteia(Object.keys(PALAVRAS[S.jogo]));
-    g.cat = cat; g.pal = semRepetir(S.jogo + cat, PALAVRAS[S.jogo][cat]);
+  function sorteia(t) { return t.charAt(Math.floor(Math.random() * t.length)); }
+  function relogio(f, s) { S.g.f = f; S.g.dur = s * 1000; S.g.fim = s ? agora() + s * 1000 : 0; }
+  function carta() { return tira(S.jogo + S.nivel, PALAVRAS[S.jogo][S.nivel]); }
+  function total() { return DURACAO[S.jogo][S.dur] * (S.jogo === 'mimica' ? S.times : 1); }
+  function letraNova() {
+    var g = S.g, l; do { l = sorteia(g.letras); } while (l === g.letra && g.letras.length > 1); g.letra = l;
   }
 
-  // ---------- comum ----------
-  function falta() {
-    var j = JOGOS[S.jogo], n = ligados().length;
-    if (n < j.min) return n ? 'Faltam ' + (j.min - n) + ' para começar' : 'Entrem pelo celular';
-    if (n > j.max) return 'No máximo ' + j.max + ' jogadores';
-    for (var t = 0; t < nTimes(); t++) {
-      if (doTime(t).filter(function (p) { return p.on; }).length < 2) return 'Cada time precisa de 2';
-    }
-    return '';
-  }
   function comecar() {
-    if (falta()) return;
-    S.fase = 'jogo';
-    if (S.jogo === 'letra') {
-      S.g = { f: 'livre', maos: {}, esp: {}, fim: 0 };
-      S.js.forEach(function (p) { S.g.maos[p.id] = mao(S.cfg.letra.cartas); });
-      novaCategoria();
-    } else {
-      S.g = { pts: [], vez: {}, rod: 1, time: 0, n: nTimes() };
-      for (var i = 0; i < S.g.n; i++) { S.g.pts.push(0); S.g.vez[i] = 0; }
-      S.g.time = Math.floor(Math.random() * S.g.n); S.g.primeiro = S.g.time;
-      preparar();
-    }
-    som('inicio');
+    S.tela = 'jogo'; S.g = { rod: 0, pts: [], fim: 0 };
+    for (var i = 0; i < S.times; i++) S.g.pts.push(0);
+    rodada(); som('inicio');
   }
-  function acabar() { S.fase = 'fim'; som('fim'); }
-
-  // ---------- Solta a Letra ----------
-  function mao(n) {
-    var m = [], tent = 0;
-    while (m.length < n) { var l = sorteia(LETRAS); if (m.indexOf(l) < 0 || tent++ > 60) m.push(l); }
-    return m.sort();
-  }
-  function novaCategoria() {
-    S.g.cat = semRepetir('categorias', PALAVRAS.categorias);
-    S.g.f = 'livre'; S.g.dur = 25000; S.g.fim = agora() + 25000;
-  }
-  function votantes() { return ligados().filter(function (p) { return p.id !== S.g.quem; }); }
-  function apurar(forca) {
-    var g = S.g, sim = 0, nao = 0;
-    for (var k in g.votos) if (g.votos[k]) sim++; else nao++;
-    if (!forca && votantes().some(function (p) { return !(p.id in g.votos); })) return;
-    var ok = g.valeu = sim >= nao, m = g.maos[g.quem];
-    if (ok) m.splice(m.indexOf(g.letra), 1);
-    else { m.push(sorteia(LETRAS)); m.sort(); g.esp[g.quem] = agora() + 3000 + 5000; }
-    g.f = 'res'; g.dur = 3000; g.fim = agora() + 3000;
-    som(ok ? 'certo' : 'errado');
-  }
-
-  // ---------- times ----------
-  function preparar() {
-    var g = S.g, l = doTime(g.time), i;
-    for (i = 0; i < l.length; i++) {
-      var p = l[(g.vez[g.time] + i) % l.length];
-      if (p.on) { g.quem = p.id; g.vez[g.time] = (g.vez[g.time] + i + 1) % l.length; break; }
-    }
-    if (i === l.length && l.length) g.quem = l[0].id;
-    g.f = 'pronto'; g.fim = 0; g.pal = ''; g.acertos = []; g.ult = null;
-  }
-  function proximoTime() { S.g.time = (S.g.time + 1) % S.g.n; }
-  function fimDaVez() {
-    var g = S.g; g.f = 'placar'; g.dur = 7000; g.fim = agora() + 7000; g.ult = null;
-  }
-  function seguir() {
+  function rodada() {
     var g = S.g;
-    if (S.jogo === 'mimica') {
-      proximoTime();
-      if (g.time === g.primeiro) g.rod++;
-    } else g.rod++;
-    if (g.rod > S.cfg[S.jogo].rodadas) return acabar();
-    preparar();
+    if (S.jogo !== 'batata' && g.rod >= total()) { S.tela = 'fim'; g.fim = 0; som('fim'); return; }
+    g.rod++; g.ganhou = -1;
+    if (S.jogo === 'batata') { g.tema = carta(); relogio('tema', 0); }
+    if (S.jogo === 'mimica') { g.time = (g.rod - 1) % S.times; g.pal = carta(); relogio('chama', 0); }
+    if (S.jogo === 'pistas') { var c = carta(); g.r = c.r; g.p = c.p; g.n = 1; relogio('pista', TEMPO.pistas[S.nivel]); }
+    if (S.jogo === 'letra') { sortearTema(); relogio('vale', TEMPO.letra[S.nivel]); }
   }
+  function sortearTema() { var c = carta().split(':'); S.g.tema = c[0]; S.g.letras = c[1] || 'ABCDEFGLMPRSTV'; S.g.letra = ''; letraNova(); }
+  function ponto(t, v) {
+    var g = S.g; g.ganhou = t; g.vale = v; if (t >= 0) g.pts[t] += v;
+    som(t >= 0 ? 'certo' : 'errado'); relogio('res', S.jogo === 'mimica' ? 0 : 4);
+  }
+  function maisPista() { S.g.n++; relogio('pista', TEMPO.pistas[S.nivel]); som('toque'); }
 
-  // ---------- ações vindas dos celulares e do controle da TV (p = null) ----------
-  function agir(p, a, v) {
-    var g = S.g, manda = !p || p === chefe(), minha = p && g && g.quem === p.id;
-    if (a === 'jogo' && manda && S.fase !== 'jogo' && JOGOS.hasOwnProperty(v)) {
-      S.jogo = v; S.fase = 'sala'; if (nTimes()) dividir();
-    } else if (a === 'cfg' && manda && S.fase === 'sala' && OPCOES[S.jogo].hasOwnProperty(v)) {
-      var o = OPCOES[S.jogo][v], c = S.cfg[S.jogo];
-      c[v] = o[(o.indexOf(c[v]) + 1) % o.length];
-      if (v === 'times') dividir();
-    } else if (a === 'sortear' && manda && S.fase === 'sala') dividir(true);
-    else if (a === 'trocar' && p && S.fase === 'sala' && nTimes()) p.t = (p.t + 1) % nTimes();
-    else if (a === 'comecar' && manda && S.fase !== 'jogo') comecar();
-    else if (a === 'sala' && manda) { S.fase = 'sala'; S.g = null; }
-    else if (S.fase !== 'jogo') return;
-    else if (a === 'pularvez' && manda) {
-      if (S.jogo === 'letra') novaCategoria();
-      else if (g.f === 'pronto') preparar();
-      else if (g.f === 'placar') seguir();
-      else { g.salvo = true; fimDaVez(); }
-    } else if (S.jogo === 'letra') {
-      if (!p) return;
-      if (a === 'letra' && g.f === 'livre' && (g.maos[p.id] || []).indexOf(v) >= 0 && agora() >= (g.esp[p.id] || 0)) {
-        g.f = 'grito'; g.quem = p.id; g.letra = v; g.votos = {}; g.dur = 5000; g.fim = agora() + 5000; som('toque');
-      } else if (a === 'voto' && (g.f === 'grito' || g.f === 'voto') && !minha) { g.votos[p.id] = !!v; apurar(); }
-    } else if (a === 'pronto' && minha && g.f === 'pronto') {
-      g.f = 'vez'; g.dur = S.cfg[S.jogo].tempo * 1000; g.fim = agora() + g.dur; palavra(); som('inicio');
-    } else if (a === 'certo' && minha && g.f === 'vez' && v === g.pal) {
-      g.pts[g.time] += 10; g.acertos.push(g.pal); som('certo');
-      if (S.jogo === 'mimica') { g.ult = { pal: g.pal, ate: agora() + 6000 }; palavra(); }
-      else if (g.fim - agora() <= 5000) { g.salvo = true; fimDaVez(); }
-      else {
-        var fim = g.fim, dur = g.dur, ac = g.acertos;
-        proximoTime(); preparar(); g.f = 'vez'; g.fim = fim; g.dur = dur; g.acertos = ac; palavra();
-      }
-    } else if (a === 'pular' && minha && g.f === 'vez' && v === g.pal) { g.pts[g.time] -= 2; palavra(); som('errado'); }
-    else if (a === 'contestar' && S.jogo === 'mimica' && p && p.t !== g.time && g.ult && g.ult.pal === v) {
-      g.pts[g.time] -= 10; g.acertos.splice(g.acertos.lastIndexOf(v), 1); g.ult = null; som('errado');
+  // Botões que valem agora. A TV e o celular mostram esta mesma lista.
+  function acoes() {
+    var g = S.g, j = S.jogo, l = [];
+    function b(a, t, cls, v) { l.push({ a: a, t: t, c: cls || '', v: v === undefined ? '' : String(v) }); }
+    function timesB(txt) { for (var i = 0; i < S.times; i++) b('ponto', txt + TIMES[i], 't' + i, i); }
+    if (S.tela === 'inicio') ORDEM.forEach(function (k) { b('jogo', JOGOS[k].nome, 'j-' + k, k); });
+    else if (S.tela === 'ajuste') {
+      Object.keys(NIVEIS).forEach(function (n) { b('nivel', NIVEIS[n].nome, 'nivel' + (n === S.nivel ? ' sel' : ''), n); });
+      if (j !== 'batata') { b('dur', 'Partida: ' + DURACAO.nomes[S.dur], 'leve'); b('times', 'Times: ' + S.times, 'leve'); }
+      b('comecar', 'Começar', 'forte'); b('voltar', 'Outro jogo', 'leve');
+    } else if (S.tela === 'fim') { b('comecar', 'Jogar de novo', 'forte'); b('ajuste', 'Mudar nível', 'leve'); b('inicio', 'Outro jogo', 'leve'); }
+    else {
+      if (j === 'batata') {
+        if (g.f === 'tema') { b('valendo', 'Valendo!', 'forte'); b('trocar', 'Trocar tema', 'leve'); }
+        else if (g.f === 'bum') { b('seguir', 'Próxima rodada', 'forte'); b('prenda', 'Outra prenda', 'leve'); }
+      } else if (j === 'pistas') {
+        if (g.f === 'pista') { if (g.n < 3) b('pista', 'Mais uma pista', 'forte'); b('resposta', 'Ver a resposta', g.n < 3 ? 'claro' : 'forte'); }
+        else if (g.f === 'resp') { timesB(''); b('ponto', 'Ninguém', 'claro', -1); }
+      } else if (j === 'mimica') {
+        if (g.f === 'chama') { b('mostrar', temCel() ? 'Começar o tempo' : 'Mostrar a palavra', 'forte'); b('trocar', 'Trocar palavra', 'leve'); }
+        else if (g.f === 'ver') b('escondi', 'Já vi, esconder', 'forte');
+        else if (g.f === 'vez') { b('ponto', 'Acertou!', 'forte', g.time); b('ponto', 'Desistir', 'claro', -1); }
+      } else if (g.f === 'vale' || g.f === 'tempo') { timesB(''); b('ponto', 'Ninguém', 'claro', -1); b('trocar', 'Trocar', 'leve'); }
+      if (g.f === 'res') b('seguir', 'Próxima', 'forte');
+      b('ajuste', 'Encerrar', 'leve');
     }
+    return l;
   }
 
-  // Avança o que depende do relógio. Devolve true se algo mudou.
-  function tique() {
-    var g = S.g, t = agora();
-    if (S.fase !== 'jogo' || !g) return false;
-    if (g.ult && t > g.ult.ate) { g.ult = null; return true; }
-    if (!g.fim || t < g.fim) return false;
-    if (S.jogo === 'letra') {
-      if (g.f === 'livre') novaCategoria();
-      else if (g.f === 'grito') { g.f = 'voto'; g.dur = 12000; g.fim = t + 12000; som('toque'); apurar(); }
-      else if (g.f === 'voto') apurar(true);
-      else if (g.valeu && !g.maos[g.quem].length) acabar();
-      else novaCategoria();
-    } else if (g.f === 'vez') {
-      g.salvo = false;
-      if (S.jogo === 'batata') { g.pts[g.time] -= 10; som('bum'); } else som('errado');
-      var ult = g.ult; fimDaVez(); g.ult = ult;
-    } else if (g.f === 'placar') { if (S.jogo === 'batata' && !g.salvo) { /* quem explodiu recomeça */ } else if (S.jogo === 'batata') proximoTime(); seguir(); }
+  function agir(a, v) {
+    v = v === undefined || v === null ? '' : String(v);
+    if (a === 'atras') { // tecla Voltar do controle
+      if (S.tela === 'inicio') return false;
+      a = S.tela === 'ajuste' ? 'inicio' : 'ajuste';
+    } else if (!acoes().some(function (x) { return x.a === a && x.v === v; })) return false;
+    var g = S.g;
+    if (a === 'jogo') { S.jogo = v; S.tela = 'ajuste'; }
+    else if (a === 'nivel') S.nivel = v;
+    else if (a === 'dur') S.dur = (S.dur + 1) % 3;
+    else if (a === 'times') S.times = S.times % 4 + 1 < 2 ? 2 : S.times % 4 + 1;
+    else if (a === 'comecar') comecar();
+    else if (a === 'voltar' || a === 'inicio') { S.tela = 'inicio'; S.g = null; }
+    else if (a === 'ajuste') { S.tela = 'ajuste'; S.g = null; }
+    else if (a === 'seguir') rodada();
+    else if (a === 'trocar') {
+      if (S.jogo === 'letra') { sortearTema(); relogio('vale', TEMPO.letra[S.nivel]); }
+      else if (S.jogo === 'mimica') g.pal = carta(); else g.tema = carta();
+    } else if (a === 'valendo') { var b = TEMPO.bomba[S.nivel]; relogio('corre', b[0] + Math.random() * (b[1] - b[0])); som('inicio'); }
+    else if (a === 'prenda') g.prenda = tira('prendas' + S.nivel, PALAVRAS.prendas[S.nivel]);
+    else if (a === 'pista') maisPista();
+    else if (a === 'resposta') { relogio('resp', 0); som('toque'); }
+    else if (a === 'mostrar') { if (temCel()) atuar(); else relogio('ver', TEMPO.olhar[S.nivel]); }
+    else if (a === 'escondi') atuar();
+    else if (a === 'ponto') ponto(+v, S.jogo === 'pistas' ? 4 - g.n : 1);
     return true;
   }
+  function atuar() { relogio('vez', TEMPO.mimica[S.nivel]); som('abrir'); }
 
-  function entrou(p) {
-    p.t = menorTime();
-    if (S.fase === 'jogo' && S.jogo === 'letra' && !S.g.maos[p.id]) S.g.maos[p.id] = mao(S.cfg.letra.cartas);
+  function tique() {
+    var g = S.g;
+    if (S.tela !== 'jogo' || !g || !g.fim || agora() < g.fim) return false;
+    if (g.f === 'corre') { g.prenda = tira('prendas' + S.nivel, PALAVRAS.prendas[S.nivel]); relogio('bum', 0); som('bum'); }
+    else if (g.f === 'pista') { if (g.n < 3) maisPista(); else { relogio('resp', 0); som('errado'); } }
+    else if (g.f === 'ver') atuar();
+    else if (g.f === 'vez') ponto(-1, 0);
+    else if (g.f === 'vale') { relogio('tempo', 0); som('errado'); }
+    else if (g.f === 'res') rodada();
+    return true;
   }
-
-  // O que cada celular pode ver (as palavras secretas nunca vão para quem adivinha).
-  function visao(p) {
-    var g = S.g, b = chefe(), v = { eu: { n: p.n, c: p.c, t: p.t }, chefe: p === b, nomeChefe: b ? b.n : '', fase: S.fase, jogo: S.jogo, n: ligados().length };
-    if (S.fase === 'sala') { v.cfg = S.cfg[S.jogo]; v.falta = falta(); v.times = nTimes(); }
-    if (S.fase === 'fim') v.rank = ranking();
-    if (S.fase !== 'jogo') return v;
-    var q = jog(g.quem) || { n: '?', c: 0, t: 0 };
-    v.f = g.f; v.resta = g.fim ? Math.max(0, g.fim - agora()) : 0; v.dur = g.dur;
-    v.quem = { n: q.n, c: q.c }; v.sou = g.quem === p.id;
-    if (S.jogo === 'letra') {
-      v.cat = g.cat; v.mao = g.maos[p.id] || []; v.espera = Math.max(0, (g.esp[p.id] || 0) - agora());
-      if (g.f !== 'livre') { v.letra = g.letra; v.voto = g.votos[p.id]; v.valeu = g.valeu; }
-    } else {
-      v.time = g.time; v.pts = g.pts; v.rod = g.rod; v.rods = S.cfg[S.jogo].rodadas; v.salvo = g.salvo;
-      if (g.f === 'vez' && (v.sou || p.t !== g.time)) { v.pal = g.pal; v.pcat = g.cat; }
-      if (g.ult && p.t !== g.time) v.cont = g.ult.pal;
-    }
-    return v;
-  }
-  function ranking() {
-    if (!S.g) return [];
-    if (S.jogo === 'letra') return S.js.map(function (p) { return { n: p.n, c: p.c, v: (S.g.maos[p.id] || []).length }; }).sort(function (a, b) { return a.v - b.v; });
-    return S.g.pts.map(function (x, i) { return { n: 'Time ' + TIMES[i], t: i, v: x }; }).sort(function (a, b) { return b.v - a.v; });
-  }
-  return { agir: agir, tique: tique, visao: visao, entrou: entrou, falta: falta, nTimes: nTimes, doTime: doTime, jog: jog, chefe: chefe, ranking: ranking, ligados: ligados };
+  return { agir: agir, tique: tique, acoes: acoes, total: total };
 }
-if (typeof module !== 'undefined') module.exports = { Partida: Partida };

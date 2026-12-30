@@ -94,7 +94,7 @@
     },
     servidor: function (cod) { return ABC.indexOf(cod[0]) % SERVIDORES.length; },
     valida: function (c) { return /^[A-HJ-NP-Z]{5}$/.test(c); },
-    tv: function (c) { return 'algazarra-v1/' + c + '/tv'; },
-    cel: function (c, id) { return 'algazarra-v1/' + c + '/c/' + id; }
+    tv: function (c) { return 'algazarra-v2/' + c + '/tv'; },
+    cel: function (c, id) { return 'algazarra-v2/' + c + '/c/' + id; }
   };
 })(typeof window === 'undefined' ? globalThis : window);
