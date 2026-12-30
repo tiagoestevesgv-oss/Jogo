@@ -35,6 +35,7 @@ var CARTAS = {
   'O contrário de $ é #': ['Sou uma palavra', 'Sou o contrário de $', 1],
   'O feminino de $ é #': ['Sou uma palavra feminina', 'Meu masculino é $', 1]
 };
+var LETRA_TODOS = {};
 // Junta o conteúdo extra, sem repetir nada dentro do mesmo nível.
 (function () {
   function preenche(m, x) { return m.replace('$', function () { return x[0]; }).replace('#', function () { return x[1]; }); }
@@ -51,7 +52,7 @@ var CARTAS = {
     '|^Palavra (bonita|engraçada|feia|fofa|chique|que (todo|vira))|começa a festa|^Nome de (tio|boneca|robô|pirata|monstro|cavalo|peixe|papagaio|ursinho|amigo|professor|princesa)|^Lugar (barulhento|silencioso|frio|quente|com fila|aonde|histórico)' +
     '|^Profissão (divertida|perigosa|do futuro|que (a |ganha))|que divide|que avó|num encontro|engorda|gases|que mora|^Verbo que cansa|que se dá |por apego|exibir|nunca se usa|sem ler|sonega|terceiriza|^Cidade cara|de hospital$|de domingo|dentes grandes|que mancha|dormir melhor|entrevista|Coisa (áspera|lisa|dura|mole|macia)$');
   Object.keys(NIVEIS).forEach(function (n) {
-    var P = PALAVRAS, X = EXTRA[n], M = [], visto = {};
+    var P = PALAVRAS, X = EXTRA[n], visto = {};
     function novo(jogo, x) { var k = jogo + x.toLowerCase(); if (visto[k]) return false; return visto[k] = true; }
     function pista(tipo, dica, r) {
       if (!novo('p', r)) return;
@@ -60,13 +61,13 @@ var CARTAS = {
     }
     function tema(t, l, ok) { if ((ok || !VAGO.test(t)) && novo('l', t)) P.letra[n].push(l ? t + ':' + l : t); }
     P.pistas[n].forEach(function (c) { novo('p', c.r); });
-    P.mimica[n].forEach(function (c) { novo('m', c); });
+    MIMICA[n].forEach(function (g) { g[1].split('|').forEach(function (x) { if (novo('m', x)) P.mimica[n].push({ t: g[0], p: x }); }); });
     P.letra[n] = P.letra[n].filter(function (c) { return !VAGO.test(c.split(':')[0]); });
     P.letra[n].forEach(function (c) { novo('l', c.split(':')[0]); });
 
     MAIS_PISTAS[n].concat(X.pistas).forEach(function (g) {
       var l = g[1].split('|').map(function (x) { var c = x.split('='); return [c[1], c[0]]; });
-      l.forEach(function (c) { pista(g[0], c[0], c[1]); if (g[2]) M.push(c[1]); });
+      l.forEach(function (c) { pista(g[0], c[0], c[1]); });
     });
     FATOS[n].concat(X.fatos, FRASES[n]).forEach(function (g) {
       var l = g[1].split('|').map(separa), c = CARTAS[g[0]];
@@ -80,16 +81,15 @@ var CARTAS = {
         pista(c[0], dica, r.charAt(0).toUpperCase() + r.slice(1));
       });
     });
-    var fora = {};
-    FORA[n].split('|').forEach(function (x) { fora[x.toLowerCase()] = true; });
-    P.mimica[n] = P.mimica[n].filter(function (x) { return !fora[x.toLowerCase()]; });
-    M.concat(MAIS_MIMICA[n].split('|'), X.mimica.split('|'), CENAS[n].split('|')).forEach(function (x) { if (!fora[x.toLowerCase()] && novo('m', x)) P.mimica[n].push(x); });
     MAIS_LETRA[n].split('|').forEach(function (x) { x = x.split(':'); tema(x[0], x[1]); });
     MAIS_TEMAS[n].forEach(function (g) { g[1].split('|').forEach(function (x) { tema(x, g[0]); }); });
     X.temas.concat(TEMAS[n]).forEach(function (g) {
       var l = g[1].split('|');
       g[0].forEach(function (t) { l.forEach(function (x) { tema(t.replace('$', x).replace('de o ', 'do ').replace('de a ', 'da '), g[2] || 'ABCDEFLMPRST', TEMAS[n].indexOf(g) >= 0); }); });
     });
+    // Só entra no jogo o tema que tem letra com 5 exemplos ou mais (LETRAS_ vem de exemplos.js).
+    LETRA_TODOS[n] = P.letra[n].map(function (x) { return x.split(':')[0]; });
+    P.letra[n] = LETRA_TODOS[n].filter(function (t) { return LETRAS_[t]; }).map(function (t) { return t + ':' + LETRAS_[t]; });
   });
 })();
 // Um fato vira frase verdadeira ou mentirosa na hora do sorteio.
@@ -132,21 +132,37 @@ function Jogo(S, som, temCel) {
   function rodada() {
     var g = S.g, c;
     if (g.rod >= total()) { S.tela = 'fim'; g.fim = 0; som('fim'); return; }
-    g.rod++; g.ganhou = -1; g.vale = 0; g.rev = false; g.time = (g.rod - 1) % S.times;
-    if (S.jogo === 'mimica') { g.pal = carta(); relogio('chama', 0); }
+    g.rod++; g.ganhou = -1; g.vale = 0; g.ex = []; g.rev = false; g.time = (g.rod - 1) % S.times;
+    if (S.jogo === 'mimica') { palavra(); relogio('chama', 0); }
     if (S.jogo === 'verdade') { c = frase(carta()); g.q = c.q; g.v = c.v; g.e = c.e; relogio('vale', tempo()); }
     if (S.jogo === 'pistas') { c = carta(); g.pal = c.r; g.p = c.p; g.n = 1; relogio('vale', tempo()); }
     if (S.jogo === 'letra') { sortearTema(); relogio('vale', tempo()); }
     som('inicio');
   }
+  function palavra() { var c = carta(); S.g.pal = c.p; S.g.tipo = c.t; }
+  // Um tema só volta depois de todos os outros, e sempre com uma letra que ainda não saiu com ele.
   function sortearTema() {
-    var c = carta().split(':'), t = c[1] || 'ABCDEFGLMPRSTV';
-    S.g.tema = c[0]; S.g.letra = t.charAt(Math.floor(Math.random() * t.length));
+    var g = S.g, l = PALAVRAS.letra[S.nivel], k = 'letra' + S.nivel, u = S.usadas[k] || (S.usadas[k] = []), vezes = {}, ja = {}, menos = 99, op = [], i, n, c;
+    for (i = 0; i < u.length; i++) { ja[u[i]] = 1; n = parseInt(u[i], 10); vezes[n] = (vezes[n] || 0) + 1; }
+    for (i = 0; i < l.length; i++) {
+      n = vezes[i] || 0;
+      if (n >= l[i].split(':')[1].length) continue;
+      if (n < menos) { menos = n; op = []; }
+      if (n === menos) op.push(i);
+    }
+    if (!op.length) { u.length = 0; return sortearTema(); }
+    i = op[Math.floor(Math.random() * op.length)]; c = l[i].split(':');
+    c[1] = c[1].split('').filter(function (x) { return !ja[i + x]; });
+    g.tema = c[0]; g.letra = c[1][Math.floor(Math.random() * c[1].length)]; u.push(i + g.letra);
+    g.ex = []; l = (EXEMPLOS.de(g.tema)[g.letra] || []).slice();
+    while (l.length && g.ex.length < 10) g.ex.push(l.splice(Math.floor(Math.random() * l.length), 1)[0]);
   }
   function ponto(t, v) {
-    var g = S.g; g.ganhou = t; g.vale = v; if (t >= 0) g.pts[t] += v;
-    som(t >= 0 ? 'certo' : 'errado'); relogio('res', S.jogo === 'letra' ? 5 : 0);
+    var g = S.g, ex = S.jogo === 'letra' && t < 0 && g.f !== 'acabou'; g.ganhou = t; g.verEx = ex; g.vale = v; if (t >= 0) g.pts[t] += v;
+    som(t >= 0 ? 'certo' : 'errado'); relogio('res', S.jogo !== 'letra' ? 0 : ex ? 12 : 5);
   }
+  // Exemplos: quando o tempo acaba, ou quando ninguém acerta antes disso.
+  function mostraEx() { var g = S.g; return S.jogo === 'letra' && (g.f === 'acabou' || (g.f === 'res' && g.verEx)); }
   function maisPista() { S.g.n++; relogio('vale', tempo()); som('pista'); }
 
   // Botões que valem agora. A TV e o celular do apresentador mostram esta mesma lista.
@@ -173,7 +189,7 @@ function Jogo(S, som, temCel) {
         if (!g.rev) b('revelar', 'Revelar na TV', 'claro');
       } else if (j === 'mimica') {
         if (g.f === 'chama') { b('atuar', 'Começar o tempo', 'forte'); b('trocar', 'Trocar palavra', 'leve'); }
-        else { pausa(); b('ponto', 'Acertou!', 'forte', g.time); b('ponto', 'Não acertou', 'claro', -1); }
+        else { pausa(); b('ponto', 'Acertou!', 'forte', g.time); b('ponto', 'Não acertou', 'claro', -1); if (g.f === 'acabou' && !g.rev) b('revelar', 'Mostrar a palavra na TV', 'claro'); }
       } else if (j === 'verdade') { pausa(); b('palpite', 'Verdade', 'sim', 1); b('palpite', 'Mentira', 'nao', 0); }
       else { pausa(); timesB(); b('ponto', 'Ninguém', 'claro', -1); b('trocar', 'Trocar', 'leve'); }
       b('ajuste', 'Encerrar', 'leve');
@@ -198,7 +214,7 @@ function Jogo(S, som, temCel) {
     else if (a === 'seguir') rodada();
     else if (a === 'pausar') { g.par = Math.max(1, g.fim - agora()); g.fim = 0; som('pausa'); }
     else if (a === 'continuar') { g.fim = agora() + g.par; g.par = 0; som('volta'); }
-    else if (a === 'trocar') { if (S.jogo === 'letra') { sortearTema(); relogio('vale', tempo()); } else g.pal = carta(); som('pista'); }
+    else if (a === 'trocar') { if (S.jogo === 'letra') { sortearTema(); relogio('vale', tempo()); } else palavra(); som('pista'); }
     else if (a === 'pista') maisPista();
     else if (a === 'revelar') { g.rev = true; if (g.f !== 'res') relogio('acabou', 0); som('revela'); }
     else if (a === 'atuar') { relogio('vale', tempo()); som('inicio'); }
@@ -215,5 +231,5 @@ function Jogo(S, som, temCel) {
     else { relogio('acabou', 0); som('acabou'); } // quem conduz decide se valeu
     return true;
   }
-  return { agir: agir, tique: tique, acoes: acoes, total: total, falta: falta };
+  return { agir: agir, tique: tique, acoes: acoes, total: total, falta: falta, mostraEx: mostraEx };
 }

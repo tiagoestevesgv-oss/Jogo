@@ -132,3 +132,12 @@ header>b{margin-right:1.4rem;font-weight:800}
 .mao .botoes button{margin:0 5px 10px;flex:1 1 90%}
 .mao .botoes .t0,.mao .botoes .t1,.mao .botoes .t2,.mao .botoes .t3,.mao .botoes .sim,.mao .botoes .nao{flex:1 1 40%;padding:10px 8px;font-size:19px}
 .tv main .resposta.longa{font-size:4rem}
+
+.dica{display:inline-block;background:#fff;color:var(--tinta);border-radius:2rem;padding:1rem 3rem 1.2rem;margin:1rem 0 1.5rem;font-size:4.4rem;font-weight:800;line-height:1.1}
+.dica small{display:block;font-size:2rem;font-weight:700}
+.segredo.longo{font-size:4.8rem;padding:1.6rem 3.5rem}
+.j-letra.f-acabou .ficha{width:19rem;height:22rem;line-height:22.6rem;font-size:17rem;border-radius:3rem;margin-right:4rem}
+.j-letra.f-acabou .lado h1{font-size:4.4rem;line-height:1.1}
+.ex{margin-top:1rem}.ex b{font-size:2.6rem}.ex p{margin:.5rem -.4rem 0;line-height:1}
+.ex span{display:inline-block;background:#fff;color:var(--tinta);border-radius:1.6rem;padding:.55rem 1.5rem .7rem;margin:.4rem;font-size:2.5rem;font-weight:700;line-height:1.1}
+.mao .dica{display:block;border-radius:20px;padding:14px 18px;margin:0 0 20px;font-size:20px;line-height:1.35;font-weight:600}

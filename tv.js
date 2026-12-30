@@ -9,12 +9,12 @@ function abrirTV() {
   }
   escala(); addEventListener('resize', escala);
 
-  try { var a = JSON.parse(localStorage.getItem('algazarra3')); if (a && Date.now() - a.em < 36e5) S = a.S; } catch (e) {}
+  try { var a = JSON.parse(localStorage.getItem('algazarra4')); if (a && Date.now() - a.em < 36e5) S = a.S; } catch (e) {}
   if (!S) S = novoEstado();
   if (!Sala.valida(S.cod || '')) S.cod = Sala.nova(Math.floor(Math.random() * Sala.total));
   function temCel() { return no && !!S.apr && Date.now() - celEm < 14000; }
   P = Jogo(S, som, temCel);
-  function guardar() { try { localStorage.setItem('algazarra3', JSON.stringify({ em: Date.now(), S: S })); } catch (e) {} }
+  function guardar() { try { localStorage.setItem('algazarra4', JSON.stringify({ em: Date.now(), S: S })); } catch (e) {} }
 
   // ---------- som (os navegadores só liberam depois do primeiro toque) ----------
   function ligarSom() { var A = window.AudioContext || window.webkitAudioContext; if (!A) return; if (!ctx) ctx = new A(); if (ctx.state === 'suspended') ctx.resume(); }
@@ -46,9 +46,11 @@ function abrirTV() {
       if (g.f === 'res') m.t = resultado();
       else if (j === 'mimica') m.t = 'Time ' + TIMES[g.time] + (g.f === 'chama' ? ': mostre a palavra a quem vai atuar' : g.f === 'acabou' ? ': tempo esgotado' : ' está adivinhando');
       else if (j === 'pistas') m.t = g.f === 'acabou' ? 'Alguém acertou?' : 'Pista ' + g.n + ': ' + g.p[g.n - 1];
-      else if (j === 'letra') m.t = g.tema + ' com ' + g.letra;
+      else if (j === 'letra') m.t = (g.f === 'acabou' ? 'Tempo esgotado: ' : '') + g.tema + ' com ' + g.letra;
       else m.t = g.q;
       if (j === 'mimica' || j === 'pistas') m.seg = g.pal;
+      if (j === 'mimica' && g.f !== 'res') m.dica = 'Dica que está na TV: ' + g.tipo;
+      if (P.mostraEx()) m.dica = 'Valia, por exemplo: ' + g.ex.join(', ');
     }
     rede.enviar(Sala.cel(S.cod, S.apr), m);
   }
@@ -98,19 +100,21 @@ function abrirTV() {
     var g = S.g;
     return '<header><b>' + JOGOS[S.jogo].nome + '</b><span>' + NIVEIS[S.nivel].nome + ' · ' + g.rod + ' de ' + P.total() + '</span><div class="pontos">' + g.pts.map(function (x, i) { return '<span class="t' + i + '">' + TIMES[i] + ' <b>' + x + '</b></span>'; }).join('') + '</div></header>';
   }
+  function segredo() { return '<p class="segredo' + (S.g.pal.length > 18 ? ' longo' : '') + '">' + S.g.pal + '</p>'; }
+  function exemplos() { return '<div class="ex"><b>' + (S.g.f === 'acabou' ? 'Tempo esgotado! ' : '') + 'Valia, por exemplo:</b><p>' + S.g.ex.map(function (x) { return '<span>' + x + '</span>'; }).join(' ') + '</p></div>'; }
   function partida() {
     var g = S.g, j = S.jogo, m = '', nota = '', pausa = acs.filter(function (x) { return x.c === 'pausa'; }), manda = temCel();
     var rel = g.f === 'acabou' ? '<p class="sub esgotado">' + (j === 'pistas' && g.rev ? 'Quem acertou?' : 'Tempo esgotado!') + '</p>' :
       '<div class="rel' + (g.par ? ' parado' : '') + '"><b id="seg"></b><div class="tempo"><i id="barra"></i></div>' + (manda ? (g.par ? '<span>Pausado</span>' : '') : pausa.map(function (x) { return bt(x); }).join('')) + '</div>';
     if (g.f === 'res') {
-      m = '<div class="meio"><h1>' + resultado() + '</h1>' + (j === 'verdade' ? '<p class="sub"><b>' + (g.v ? 'É verdade!' : 'É mentira!') + '</b> ' + g.e + '</p><p class="sub frase">' + g.q + '</p>' : g.rev ? '<p class="segredo">' + g.pal + '</p>' : '') + '</div>';
+      m = '<div class="meio"><h1>' + resultado() + '</h1>' + (j === 'verdade' ? '<p class="sub"><b>' + (g.v ? 'É verdade!' : 'É mentira!') + '</b> ' + g.e + '</p><p class="sub frase">' + g.q + '</p>' : g.rev ? segredo() : P.mostraEx() ? exemplos() : '') + '</div>';
     } else if (j === 'pistas') {
       m = '<ol class="pistas">' + g.p.map(function (x, i) { var v = i < g.n || g.rev; return '<li class="' + (v ? '' : 'oculta') + (i === g.n - 1 && g.f === 'vale' ? ' nova' : '') + '"><b>' + (3 - i) + '</b><span>' + (v ? x : 'Vale ' + (3 - i) + (i === 2 ? ' ponto' : ' pontos')) + '</span></li>'; }).join('') + '</ol>' + (g.rev ? '<h1 class="resposta' + (g.pal.length > 18 ? ' longa' : '') + '">' + g.pal + '</h1>' : '') + rel;
     } else if (j === 'mimica') {
-      m = '<div class="lado"><div class="arte">' + ARTE.mimica + '</div><div>' + (g.f === 'chama' ? '<h1>Vez do time ' + TIMES[g.time] + '</h1><p class="sub">Escolham quem vai atuar. O apresentador mostra a palavra no celular só para essa pessoa.</p>' : '<h1>Time ' + TIMES[g.time] + ', adivinhe!</h1><p class="sub">Quem atua não fala e não faz som.</p>' + rel) + '</div></div>';
+      m = '<div class="lado"><div class="arte">' + ARTE.mimica + '</div><div>' + (g.f === 'chama' ? '<h1>Vez do time ' + TIMES[g.time] + '</h1><p class="sub">Escolham quem vai atuar. O apresentador mostra a palavra no celular só para essa pessoa.</p>' : g.rev ? '<p class="sub">Tempo esgotado! A palavra era:</p>' + segredo() : '<h1>Time ' + TIMES[g.time] + ', adivinhe!</h1><p class="dica"><small>Dica</small>' + g.tipo + '</p>' + rel) + '</div></div>';
     } else if (j === 'verdade') m = '<div class="lado"><div class="arte">' + ARTE.verdade + '</div><div><p class="sub">Time ' + TIMES[g.time] + ', é verdade ou mentira?</p><h1 class="frase">' + g.q + '</h1>' + rel + '</div></div>';
     else {
-      m = '<div class="lado letra"><div class="ficha">' + g.letra + '</div><div><p class="sub">Grite uma palavra com ' + g.letra + '</p><h1' + (g.tema.length > 24 ? ' class="frase"' : '') + '>' + g.tema + '</h1>' + rel + '</div></div>';
+      m = '<div class="lado letra"><div class="ficha">' + g.letra + '</div><div>' + (g.f === 'acabou' ? '' : '<p class="sub">Grite uma palavra com ' + g.letra + '</p>') + '<h1' + (g.tema.length > 24 ? ' class="frase"' : '') + '>' + g.tema + '</h1>' + (P.mostraEx() ? exemplos() : rel) + '</div></div>';
       nota = 'Quem gritou primeiro?';
     }
     var caiu = P.falta() ? '<b class="nota larga">Celular do apresentador sem contato. Reabra a página nele ou use o código ' + S.cod + '.</b>' : '';

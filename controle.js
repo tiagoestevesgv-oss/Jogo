@@ -27,7 +27,7 @@ function abrirControle(cod) {
     if (!V || !rede) return;
     var h;
     if (V.ocupado) h = '<main class="entrada"><h1>Já existe um apresentador</h1><p>Só um celular por vez vê as respostas.</p><button data-a="assumir" class="forte">Assumir no lugar dele</button></main>';
-    else h = '<main>' + (Date.now() - em > 11000 ? '<p class="caiu">Sem contato com a TV, tentando de novo…</p>' : '') + (V.resta ? '<p class="conta"><b id="seg"></b>' + (V.par ? ' pausado' : ' segundos') + '</p>' : '') + '<h1>' + esc(V.t) + '</h1>' +
+    else h = '<main>' + (Date.now() - em > 11000 ? '<p class="caiu">Sem contato com a TV, tentando de novo…</p>' : '') + (V.resta ? '<p class="conta"><b id="seg"></b>' + (V.par ? ' pausado' : ' segundos') + '</p>' : '') + '<h1>' + esc(V.t) + '</h1>' + (V.dica ? '<p class="dica">' + esc(V.dica) + '</p>' : '') +
       (V.seg ? '<button class="segura" data-ver="1"><small>Toque para ver a palavra</small><b>' + esc(V.seg) + '</b></button>' : '') +
       '<div class="botoes">' + V.b.map(function (x) { return '<button data-a="' + esc(x.a) + '" data-v="' + esc(x.v) + '" class="' + esc(x.c) + '">' + esc(x.t) + (x.a === 'ponto' && /^t\d/.test(x.c) ? ' acertou' : '') + '</button>'; }).join('') + '</div></main>';
     if (h !== ultimo) { ultimo = h; app.innerHTML = h; if (JOGOS.hasOwnProperty(V.jogo)) document.body.className = 'j-' + V.jogo; }
