@@ -1,40 +1,61 @@
-// Celular opcional: repete os botões da TV e guarda a palavra secreta.
+// Celular do apresentador: comanda a TV e guarda a palavra secreta.
 function abrirControle(cod) {
-  var app = document.getElementById('app'), rede, V, em = 0, ultimo = '', pend, seq = 0, id = (Math.random().toString(36) + 'abcdefgh').slice(2, 14);
+  var app = document.getElementById('app'), rede, V, em = 0, ultimo = '', pend, seq = 0, ctx, id = '', some;
+  try { id = localStorage.getItem('algazarra-apr') || ''; } catch (e) {}
+  if (!/^[a-z0-9]{6,20}$/.test(id)) { id = (Math.random().toString(36) + 'abcdefgh').slice(2, 14); try { localStorage.setItem('algazarra-apr', id); } catch (e) {} }
   document.documentElement.className = 'mao'; document.body.className = 'j-pistas';
   function entrada(erro) {
     if (rede) { rede.fechar(); rede = null; } V = null; ultimo = '';
-    app.innerHTML = '<main class="entrada"><p class="marca">Algazarra</p><button data-a="aqui" class="forte">Jogar nesta tela</button><p>Funciona sem TV: deite o aparelho e deixe onde todos vejam.</p><form><label for="cod">Ou controle a TV com o código dela</label><input id="cod" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" value="' + esc(cod) + '"><p class="erro" role="alert">' + (erro || '') + '</p><button>Conectar</button></form></main>';
+    app.innerHTML = '<main class="entrada"><p class="marca">Algazarra</p><form><label for="cod">Código que está na TV</label><input id="cod" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" value="' + esc(cod) + '"><p class="erro" role="alert">' + (erro || '') + '</p><button class="forte">Ser o apresentador</button></form><p>Sem TV por perto?</p><button data-a="aqui" class="leve">Usar esta tela como TV</button></main>';
   }
   function ligar() {
     app.innerHTML = '<main class="entrada"><h1>Conectando à TV…</h1></main>';
     try { history.replaceState(null, '', location.pathname + '#' + cod); } catch (e) {}
-    var r = rede = Rede(Sala.servidor(cod), Sala.cel(cod, 'todos'), function (m) {
-      if (r !== rede || !Array.isArray(m.b)) return;
-      V = m; em = Date.now(); if (pend && m.ack && m.ack[id] >= pend.s) pend = null; pintar();
+    var r = rede = Rede(Sala.servidor(cod), Sala.cel(cod, id), function (m) {
+      if (r !== rede) return;
+      if (m.som) { if (ctx) tocar(ctx, m.som); return; }
+      if (m.ocupado) { V = { ocupado: 1 }; pend = null; em = Date.now(); return pintar(); }
+      if (!Array.isArray(m.b)) return;
+      V = m; em = Date.now(); if (pend && m.ack >= pend.s) pend = null; pintar();
     }, function (x) { if (r === rede) { if (x) oi(); pintar(); } });
     setTimeout(function () { if (r === rede && !V) entrada('Não achei a TV ' + cod + '. Confira o código na tela inicial.'); }, 14000);
-    if (navigator.wakeLock) navigator.wakeLock.request('screen').then(null, function () {});
+    acesa();
   }
-  function oi() { rede.enviar(Sala.tv(cod), { id: id, oi: 1 }); }
+  function acesa() { if (navigator.wakeLock && !document.hidden) navigator.wakeLock.request('screen').then(null, function () {}); }
+  function oi() { if (!(V && V.ocupado)) rede.enviar(Sala.tv(cod), { id: id, oi: 1 }); }
   function pintar() {
     if (!V || !rede) return;
-    var h = '<main>' + (Date.now() - em > 11000 ? '<p class="caiu">Sem contato com a TV, tentando de novo…</p>' : '') + '<h1>' + esc(V.t) + '</h1>' + (V.seg ? '<div class="segura" tabindex="0"><small>Segure para ver a palavra</small><b>' + esc(V.seg) + '</b></div>' : '') +
-      '<div class="botoes">' + V.b.map(function (x) { return '<button data-a="' + esc(x.a) + '" data-v="' + esc(x.v) + '" class="' + esc(x.c) + '">' + esc(x.t) + '</button>'; }).join('') + '</div></main>';
-    if (h === ultimo) return; ultimo = h; app.innerHTML = h;
-    document.body.className = JOGOS.hasOwnProperty(V.jogo) ? 'j-' + V.jogo : 'j-pistas';
+    var h;
+    if (V.ocupado) h = '<main class="entrada"><h1>Já existe um apresentador</h1><p>Só um celular por vez vê as respostas.</p><button data-a="assumir" class="forte">Assumir no lugar dele</button></main>';
+    else h = '<main>' + (Date.now() - em > 11000 ? '<p class="caiu">Sem contato com a TV, tentando de novo…</p>' : '') + (V.resta ? '<p class="conta"><b id="seg"></b>' + (V.par ? ' pausado' : ' segundos') + '</p>' : '') + '<h1>' + esc(V.t) + '</h1>' +
+      (V.seg ? '<button class="segura" data-ver="1"><small>Toque para ver a palavra</small><b>' + esc(V.seg) + '</b></button>' : '') +
+      '<div class="botoes">' + V.b.map(function (x) { return '<button data-a="' + esc(x.a) + '" data-v="' + esc(x.v) + '" class="' + esc(x.c) + '">' + esc(x.t) + (x.a === 'ponto' && /^t\d/.test(x.c) ? ' acertou' : '') + '</button>'; }).join('') + '</div></main>';
+    if (h !== ultimo) { ultimo = h; app.innerHTML = h; if (JOGOS.hasOwnProperty(V.jogo)) document.body.className = 'j-' + V.jogo; }
+    contar();
+  }
+  function contar() { var e = document.getElementById('seg'); if (e && V && V.resta) e.textContent = Math.ceil(Math.max(0, V.resta - (V.par ? 0 : Date.now() - em)) / 1000); }
+  function agir(a, v) {
+    if (pend) return;
+    seq = Math.max(seq + 1, Date.now()); pend = { id: id, s: seq, a: a, v: v, tela: V.tela, em: Date.now() };
+    rede.enviar(Sala.tv(cod), pend); if (navigator.vibrate) navigator.vibrate(30);
   }
   app.addEventListener('submit', function (e) { e.preventDefault(); var c = document.getElementById('cod').value.trim().toUpperCase(); if (!Sala.valida(c)) { app.querySelector('.erro').textContent = 'O código tem 5 letras, sem I nem O.'; return; } cod = c; ligar(); });
   app.addEventListener('click', function (e) {
-    var b = e.target.closest('[data-a]'); if (!b) return;
+    var A = window.AudioContext || window.webkitAudioContext;
+    if (A) { if (!ctx) ctx = new A(); if (ctx.state === 'suspended') ctx.resume(); }
+    var s = e.target.closest('[data-ver]'), b = e.target.closest('[data-a]');
+    if (s) { // mostra e esconde sozinha depois de 4 segundos
+      clearTimeout(some); s.classList.toggle('ver');
+      if (s.classList.contains('ver')) some = setTimeout(function () { s.classList.remove('ver'); }, 4000);
+      return;
+    }
+    if (!b) return;
     if (b.dataset.a === 'aqui') { location.hash = 'TV'; return; }
-    if (pend) return;
-    seq = Math.max(seq + 1, Date.now()); pend = { id: id, s: seq, a: b.dataset.a, v: b.dataset.v, tela: V.tela, em: Date.now() };
-    rede.enviar(Sala.tv(cod), pend); if (navigator.vibrate) navigator.vibrate(30);
+    agir(b.dataset.a, b.dataset.v);
   });
-  app.addEventListener('contextmenu', function (e) { if (e.target.closest('.segura')) e.preventDefault(); });
+  setInterval(contar, 200);
   setInterval(function () { if (rede && pend) { if (Date.now() - pend.em > 4000) pend = null; else rede.enviar(Sala.tv(cod), pend); } }, 700);
   setInterval(function () { if (rede) { oi(); pintar(); } }, 4000);
-  document.addEventListener('visibilitychange', function () { if (!document.hidden && rede) { rede.acordar(); oi(); } });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && rede) { rede.acordar(); oi(); acesa(); } });
   if (cod) ligar(); else entrada();
 }
