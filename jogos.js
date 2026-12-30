@@ -11,7 +11,7 @@ var JOGOS = {
   letra: { nome: 'Solta a Letra', curto: 'Grite primeiro uma palavra com a letra que saiu.',
     como: ['A TV mostra um tema e uma letra.', 'Todo mundo joga junto: grite uma palavra que comece com ela.', 'Ficou em dúvida? Pause o tempo, confira e dê o ponto ao time que gritou primeiro.'] }
 };
-var NIVEIS = { f: { nome: 'Fácil', idade: 'Crianças a partir de 7 anos' }, m: { nome: 'Médio', idade: 'Acima de 14 anos' }, d: { nome: 'Difícil', idade: 'Adultos, 18 anos ou mais' } };
+var NIVEIS = { f: { nome: 'Fácil' }, m: { nome: 'Médio' }, d: { nome: 'Difícil' } };
 var TIMES = ['Azul', 'Vermelho', 'Verde', 'Amarelo'];
 var DURACAO = { nomes: ['Curta', 'Normal', 'Longa'], letra: [8, 12, 20], pistas: [6, 10, 15], mimica: [3, 5, 8], verdade: [3, 5, 8] };
 var POR_TIME = { mimica: 1, verdade: 1 }; // nestes, a duração conta as vezes de cada time
@@ -30,6 +30,7 @@ var TEMPO = { letra: { f: 25, m: 15, d: 12 }, pistas: { f: 30, m: 30, d: 30 }, m
     });
     M.concat(MAIS_MIMICA[n].split('|')).forEach(function (x) { if (P.mimica[n].indexOf(x) < 0) P.mimica[n].push(x); });
     P.letra[n] = P.letra[n].concat(MAIS_LETRA[n].split('|'));
+    MAIS_TEMAS[n].forEach(function (g) { g[1].split('|').forEach(function (x) { P.letra[n].push(x + ':' + g[0]); }); });
     FATOS[n].forEach(function (g) {
       var l = g[1].split('|').map(function (x) { var i = x.lastIndexOf('='); return [x.slice(0, i), x.slice(i + 1)]; });
       l.forEach(function (x) { P.verdade[n].push({ m: g[0], x: x, l: l }); });
