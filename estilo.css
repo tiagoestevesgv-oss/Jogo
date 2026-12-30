@@ -141,3 +141,44 @@ header>b{margin-right:1.4rem;font-weight:800}
 .ex{margin-top:1rem}.ex b{font-size:2.6rem}.ex p{margin:.5rem -.4rem 0;line-height:1}
 .ex span{display:inline-block;background:#fff;color:var(--tinta);border-radius:1.6rem;padding:.55rem 1.5rem .7rem;margin:.4rem;font-size:2.5rem;font-weight:700;line-height:1.1}
 .mao .dica{display:block;border-radius:20px;padding:14px 18px;margin:0 0 20px;font-size:20px;line-height:1.35;font-weight:600}
+
+/* sete brincadeiras na tela inicial */
+.j-foto{--fundo:#087a5b;--luz:#12a07a;--texto:#fff}
+.j-sumiu{--fundo:#b81f6b;--luz:#dd3f8c;--texto:#fff}
+.j-maluca{--fundo:#b4dc2a;--luz:#cdf052;--texto:#20123a}
+.tv .fila .j-foto{background:#9fe3cc}.tv .fila .j-sumiu{background:#ffb0d3}.tv .fila .j-maluca{background:#d6f06e}
+.fila{margin:0 -.5rem}
+.tv .fila button{flex-direction:column;justify-content:flex-start;text-align:center;margin:0 .5rem;padding:.6rem .4rem;font-size:1.75rem;height:12.6rem}
+.fila svg{width:6.4rem;height:6.4rem;margin:0 0 .3rem}
+.palco .arte{width:32rem;height:30rem;margin-top:0}
+.palco h1{font-size:7.4rem;margin:1rem 0 .4rem}
+.linha{flex-wrap:wrap}
+.tv .painel .linha .leve{margin:0 .9rem .5rem 0;padding:.8rem 1.1rem;font-size:1.62rem}
+/* Imagem Secreta e O que Sumiu? */
+.foto{display:flex;align-items:center}
+.foto .tela{width:57rem;height:38rem;flex:none;margin-right:3rem;display:flex;align-items:center;justify-content:center}
+.foto canvas{border-radius:1.6rem;background:#ffd23f}
+.foto .tela i{display:block;width:44rem;height:36rem;background:#fff center/contain no-repeat;border-radius:1.6rem}
+.foto .ao{flex:1}
+.foto h2{font-size:4.6rem;margin-bottom:1rem}
+.foto small{display:block;margin-top:2rem;font-size:1.5rem}
+.vale{display:inline-block;background:#ffd23f;color:var(--tinta);border-radius:3rem;padding:.4rem 2rem;font-size:2.8rem;font-weight:800}
+.nome{font-size:5.4rem;font-weight:800;line-height:1.02;margin-bottom:1.6rem;color:#ffd23f;overflow-wrap:break-word}.nome.longo{font-size:3.7rem}
+.foto .rel{flex-wrap:wrap}.foto .rel>b{font-size:9rem;min-width:13rem;text-align:left;margin:0}.foto .rel .fimzinho{text-align:center}
+.foto .tempo{flex:1 0 100%;order:3;margin-top:1rem}
+.tv .foto .rel button{margin-left:0}
+.ordem{text-align:center;font-size:3.8rem}
+.grade{display:flex;flex-wrap:wrap;justify-content:center;margin-top:1rem}
+.grade div{width:20rem;height:14.5rem;margin:.5rem;background:#fff;border-radius:1.4rem;padding:.6rem}
+.grade i{display:block;width:100%;height:100%;background:center/contain no-repeat}
+.grade.g12 div{width:14.2rem;height:12.6rem}
+.grade.g6 div{width:24rem}
+/* Letras Malucas */
+.letras{display:flex;justify-content:center;margin:1rem 0 1.6rem}
+.letras span{width:9.4rem;height:11rem;line-height:11.4rem;margin:0 .6rem;border-radius:1.8rem;background:#fff;color:var(--tinta);font-size:7.6rem;font-weight:800;text-align:center}
+.letras.muitas span{width:6.8rem;height:9rem;line-height:9.4rem;font-size:5.6rem;margin:0 .35rem;border-radius:1.3rem}
+.letras .certa{background:var(--tinta);color:#fff}
+.j-maluca .meio h2{font-size:4.6rem}
+.j-maluca .dica{margin-bottom:1rem}
+
+.mao a{color:inherit}

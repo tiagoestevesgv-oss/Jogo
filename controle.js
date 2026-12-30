@@ -6,7 +6,7 @@ function abrirControle(cod) {
   document.documentElement.className = 'mao'; document.body.className = 'j-pistas';
   function entrada(erro) {
     if (rede) { rede.fechar(); rede = null; } V = null; ultimo = '';
-    app.innerHTML = '<main class="entrada"><p class="marca">Algazarra</p><form><label for="cod">Código que está na TV</label><input id="cod" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" value="' + esc(cod) + '"><p class="erro" role="alert">' + (erro || '') + '</p><button class="forte">Ser o apresentador</button></form><p>Sem TV por perto?</p><button data-a="aqui" class="leve">Usar esta tela como TV</button></main>';
+    app.innerHTML = '<main class="entrada"><p class="marca">Algazarra</p><form><label for="cod">Código que está na TV</label><input id="cod" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" value="' + esc(cod) + '"><p class="erro" role="alert">' + (erro || '') + '</p><button class="forte">Ser o apresentador</button></form><p>Sem TV por perto?</p><button data-a="aqui" class="leve">Usar esta tela como TV</button><p><a href="creditos.html">Autores das fotos</a></p></main>';
   }
   function ligar() {
     app.innerHTML = '<main class="entrada"><h1>Conectando à TV…</h1></main>';

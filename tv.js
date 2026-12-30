@@ -1,5 +1,5 @@
 function abrirTV() {
-  var app = document.getElementById('app'), S, P, rede, no = false, ctx, ultimo = '', seg = -1, celEm = 0, tinhaCel = false, vistos = {}, caiuEm = Date.now(), foco = '';
+  var app = document.getElementById('app'), S, P, rede, no = false, ctx, ultimo = '', seg = -1, celEm = 0, tinhaCel = false, vistos = {}, caiuEm = Date.now(), foco = '', toca, img = null, pedida = '', falhas = 0, postas = '';
   document.documentElement.className = 'tv';
   function escala() { // no celular em pé, a tela vira de lado
     var pe = innerHeight > innerWidth, l = pe ? innerHeight : innerWidth, a = pe ? innerWidth : innerHeight, r = Math.min(l / 100, a / 56.25);
@@ -17,11 +17,85 @@ function abrirTV() {
   function guardar() { try { localStorage.setItem('algazarra5', JSON.stringify({ em: Date.now(), S: S })); } catch (e) {} }
 
   // ---------- som (os navegadores só liberam depois do primeiro toque) ----------
-  function ligarSom() { var A = window.AudioContext || window.webkitAudioContext; if (!A) return; if (!ctx) ctx = new A(); if (ctx.state === 'suspended') ctx.resume(); }
+  function ligarSom() { if (ctx && ctx.state === 'running') return; var A = window.AudioContext || window.webkitAudioContext; if (!A) return; if (!ctx) ctx = new A(); if (ctx.state === 'suspended') ctx.resume(); }
   // Sem som liberado na TV, quem toca é o celular do apresentador.
   function som(n) {
     if (ctx && ctx.state === 'running') tocar(ctx, n);
     else if (temCel()) rede.enviar(Sala.cel(S.cod, S.apr), { som: n });
+  }
+
+  // Música só enquanto se joga: para na pausa, na resposta e quando o tempo acaba.
+  function musica() {
+    if (!ctx || ctx.state !== 'running') return;
+    if (!toca) toca = Musica(ctx);
+    var g = S.g, n = '';
+    if (S.mus !== false && !document.hidden) {
+      if (S.tela !== 'jogo') n = 'menu';
+      else if (!g.par && (g.f === 'vale' || g.f === 'decora' || g.f === 'chama')) n = S.jogo;
+    }
+    toca(n, n && g && g.f === 'vale' && g.fim - Date.now() < 10500, S.tela === 'jogo' ? .32 : .2);
+  }
+
+  // ---------- fotos ----------
+  function endFoto(u, t) { // u = 'a/a2/Nome.jpg'; t = largura
+    if (u.charAt(0) === '!') return 'https://upload.wikimedia.org/wikipedia/commons/' + u.slice(1, 6) + encodeURIComponent(u.slice(6)); // foto pequena: usa a original
+    var n = u.slice(5), e = encodeURIComponent(n).replace(/%2C/g, ','), fim = /\.svg$/i.test(n) ? '.png' : /\.tiff?$/i.test(n) ? '.jpg' : '';
+    return 'https://upload.wikimedia.org/wikipedia/commons/thumb/' + u.slice(0, 5) + e + '/' + (/\.tiff?$/i.test(n) ? 'lossy-page1-' : '') + t + 'px-' + e + fim;
+  }
+  function baixar(us, t, fim) { // chama fim(true) quando todas chegarem
+    var falta = us.length, acabou = false, l = [];
+    function f(ok) { if (acabou) return; acabou = true; fim(ok, l); }
+    us.forEach(function (u, i) {
+      var m = l[i] = new Image(), k = 0;
+      m.onload = function () { if (!--falta) f(true); };
+      m.onerror = function () { var menor = (t > 500 ? [500, 330] : [120])[k++]; if (menor && u.charAt(0) !== '!') m.src = endFoto(u, menor); else f(false); };
+      m.src = endFoto(u, t);
+    });
+    setTimeout(function () { f(false); }, 12000);
+  }
+  // Busca a foto da rodada. Se uma falhar, troca por outra; depois de quatro falhas, avisa e continua tentando.
+  function buscar() {
+    var g = S.g;
+    if (S.tela !== 'jogo' || !g || !g.im) { pedida = ''; return; }
+    var k = g.rod + g.im; if (k === pedida) return;
+    pedida = k; img = null;
+    baixar(S.jogo === 'foto' ? [g.im] : g.fs, S.jogo === 'foto' ? 960 : 250, function (ok, l) {
+      if (pedida !== k) return;
+      if (ok) { falhas = 0; img = l[0]; desenhar(true); if (P.pronta(true)) mudou(); }
+      else { falhas++; setTimeout(function () { if (pedida === k) { pedida = ''; if (P.pronta(false)) mudou(); else buscar(); } }, falhas > 3 ? 4000 : 300); if (falhas > 3) mudou(); }
+    });
+  }
+  function pinta(x, w, h, a, b, c, d) { // fundo branco, para imagens com partes transparentes
+    x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); if (c) x.drawImage(img, a, b, c, d, 0, 0, w, h); else x.drawImage(img, 0, 0, w, h);
+  }
+  var LENTO = { f: .75, m: 1, d: 1.4 }, desenhou = '';
+  function desenhar(tudo) { // descobre a foto: em quadradinhos, de perto para longe ou do borrado para o nítido
+    var c = document.getElementById('foto'), g = S.g; if (!c || !img || !img.naturalWidth) return;
+    var L = img.naturalWidth, A = img.naturalHeight, r = Math.min(960 / L, 600 / A), w = Math.round(L * r), h = Math.round(A * r);
+    if (c.width !== w || c.height !== h) { c.width = w; c.height = h; tudo = true; }
+    var rem = parseFloat(document.documentElement.style.fontSize) || 10, q = Math.min(56 / w, 37 / h); c.style.width = w * q + 'rem'; c.style.height = h * q + 'rem';
+    var p = Math.pow(P.passou(), LENTO[S.nivel]), x = c.getContext('2d'), i, k;
+    if (p >= 1) { if (desenhou !== 'fim' || tudo) { x.imageSmoothingEnabled = true; pinta(x, w, h); desenhou = 'fim'; } return; }
+    if (g.modo === 0) {
+      var nx = 8, ny = 6, n = nx * ny, ordem = [], sem = g.ord; for (i = 0; i < n; i++) ordem.push(i);
+      for (i = n - 1; i > 0; i--) { sem = (sem * 16807) % 2147483647; k = sem % (i + 1); var tr = ordem[i]; ordem[i] = ordem[k]; ordem[k] = tr; }
+      k = Math.floor(p * n); if (desenhou === 'q' + k && !tudo) return; desenhou = 'q' + k;
+      x.imageSmoothingEnabled = true; pinta(x, w, h);
+      for (i = k; i < n; i++) { var cx = ordem[i] % nx, cy = Math.floor(ordem[i] / nx); x.fillStyle = (cx + cy) % 2 ? '#ffd23f' : '#ffe27a'; x.fillRect(Math.floor(cx * w / nx), Math.floor(cy * h / ny), Math.ceil(w / nx) + 1, Math.ceil(h / ny) + 1); }
+    } else if (g.modo === 1) {
+      var z = Math.pow(12, p - 1), fx = .35 + (g.ord % 7) * .05, fy = .35 + (g.ord % 5) * .07; desenhou = 'z';
+      x.imageSmoothingEnabled = true; pinta(x, w, h, (L - L * z) * fx, (A - A * z) * fy, L * z, A * z);
+    } else {
+      k = Math.round(5 * Math.pow(24, p)); if (desenhou === 'p' + k && !tudo) return; desenhou = 'p' + k;
+      var m = document.createElement('canvas'); m.width = k; m.height = Math.max(1, Math.round(k * h / w));
+      pinta(m.getContext('2d'), m.width, m.height); x.imageSmoothingEnabled = false; x.drawImage(m, 0, 0, w, h);
+    }
+  }
+  function letras() { // Letras Malucas: com o tempo, até metade das letras vai para o lugar
+    var g = S.g, n = g.pal.length, certas = g.rev || g.f === 'res' ? n : Math.min(Math.floor(n / 2), Math.floor(P.passou() * 5)), resto = [], i, h = '';
+    for (i = 0; i < n; i++) if (g.ord[i] >= certas) resto.push(g.ord[i]);
+    for (i = 0; i < n; i++) h += '<span class="' + (i < certas ? 'certa' : '') + '">' + g.pal.charAt(i < certas ? i : resto[i - certas]).toUpperCase() + '</span>';
+    return h;
   }
 
   // ---------- celular do apresentador (um só) ----------
@@ -47,8 +121,9 @@ function abrirTV() {
       else if (j === 'mimica') m.t = 'Time ' + TIMES[g.time] + (g.f === 'chama' ? ': mostre a palavra a quem vai atuar' : g.f === 'acabou' ? ': tempo esgotado' : ' está adivinhando');
       else if (j === 'pistas') m.t = g.f === 'acabou' ? 'Alguém acertou?' : 'Pista ' + g.n + ': ' + g.p[g.n - 1];
       else if (j === 'letra') m.t = (g.f === 'acabou' ? 'Tempo esgotado: ' : '') + g.tema + ' com ' + g.letra;
+      else if (GRITA[j]) m.t = g.f === 'carrega' ? 'Buscando a foto…' : g.f === 'decora' ? 'Decorem as fotos' : g.f === 'acabou' ? 'Alguém acertou?' : JOGOS[j].nome;
       else m.t = g.q;
-      if (j === 'mimica' || j === 'pistas') m.seg = g.pal;
+      if (j === 'mimica' || j === 'pistas' || (GRITA[j] && g.f !== 'carrega' && g.f !== 'decora')) m.seg = g.pal;
       if (j === 'mimica' && g.f !== 'res') m.dica = 'Dica que está na TV: ' + g.tipo;
       if (P.mostraEx()) m.dica = 'Valia, por exemplo: ' + g.ex.join(', ');
     }
@@ -63,7 +138,7 @@ function abrirTV() {
     else if (t - caiuEm > 9000 && !S.apr) { caiuEm = t; rede.fechar(); S.cod = Sala.nova((Sala.servidor(S.cod) + 1) % Sala.total); conectar(); pintar(); }
     if (P.tique()) mudou();
     else if (c !== tinhaCel) { tinhaCel = c; mudou(); }
-    andar();
+    andar(); musica();
   }, 100);
   setInterval(function () { if (temCel()) espalhar(); }, 3000);
 
@@ -93,20 +168,30 @@ function abrirTV() {
   function ajuste() {
     var j = JOGOS[S.jogo];
     return '<div class="dupla"><section class="regras"><div class="arte">' + ARTE[S.jogo] + '</div><h1>' + j.nome + '</h1><ol>' + j.como.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol></section><section class="painel' + (P.falta() ? ' aperta' : '') + '"><h2>Escolha o nível</h2><div class="niveis">' +
-      acs.filter(function (x) { return x.a === 'nivel'; }).map(function (x) { return bt(x, '<b>' + x.t + '</b>'); }).join('') + '</div><div class="linha">' + bts(function (x) { return x.a === 'dur' || x.a === 'times'; }) + '</div><div class="linha">' +
+      acs.filter(function (x) { return x.a === 'nivel'; }).map(function (x) { return bt(x, '<b>' + x.t + '</b>'); }).join('') + '</div><div class="linha">' + bts(function (x) { return x.a === 'dur' || x.a === 'times' || x.a === 'mus'; }) + '</div><div class="linha">' +
       bts(function (x) { return x.a === 'comecar' || x.a === 'voltar'; }) + '</div>' + (P.falta() ? '<div class="cel pede">' + qr() + '<p><b>Conecte o celular do apresentador para começar.</b><br>Só ele vê a palavra. Código ' + S.cod + '</p></div>' : '') + '</section></div>';
   }
   function topo() {
     var g = S.g;
     return '<header><b>' + JOGOS[S.jogo].nome + '</b><span>' + NIVEIS[S.nivel].nome + ' · ' + g.rod + ' de ' + P.total() + '</span><div class="pontos">' + g.pts.map(function (x, i) { return '<span class="t' + i + '">' + TIMES[i] + ' <b>' + x + '</b></span>'; }).join('') + '</div></header>';
   }
-  function segredo() { return '<p class="segredo' + (S.g.pal.length > 18 ? ' longo' : '') + '">' + S.g.pal + '</p>'; }
+  function segredo() { return '<p class="segredo' + (S.g.pal.length > 18 ? ' longo' : '') + '">' + esc(S.g.pal) + '</p>'; }
   function exemplos() { return '<div class="ex"><b>' + (S.g.f === 'acabou' ? 'Tempo esgotado! ' : '') + 'Valia, por exemplo:</b><p>' + S.g.ex.map(function (x) { return '<span>' + x + '</span>'; }).join(' ') + '</p></div>'; }
+  function foto(u) { return '<i style="background-image:url(&quot;' + endFoto(u, 250).replace(/'/g, '%27').replace(/\(/g, '%28').replace(/\)/g, '%29') + '&quot;)"></i>'; }
   function partida() {
     var g = S.g, j = S.jogo, m = '', nota = '', pausa = acs.filter(function (x) { return x.c === 'pausa'; }), manda = temCel();
     var rel = g.f === 'acabou' ? '<p class="sub esgotado">' + (j === 'pistas' && g.rev ? 'Quem acertou?' : 'Tempo esgotado!') + '</p>' :
       '<div class="rel' + (g.par ? ' parado' : '') + '"><b id="seg"></b><div class="tempo"><i id="barra"></i></div>' + (manda ? (g.par ? '<span>Pausado</span>' : '') : pausa.map(function (x) { return bt(x); }).join('')) + '</div>';
-    if (g.f === 'res') {
+    if (GRITA[j]) {
+      var lado = g.f === 'carrega' ? '<p class="sub">' + (falhas > 3 ? 'Não consegui buscar as fotos. Confira a internet da TV. Tentando de novo…' : 'Buscando a foto…') + '</p>' : '', visto = g.f === 'res' || g.rev;
+      if (g.f === 'res') lado = '<h2>' + resultado() + '</h2>';
+      else if (g.rev) lado = '<h2>Quem acertou?</h2>';
+      else if (g.f === 'acabou') lado = '<p class="sub esgotado">Tempo esgotado!</p>';
+      if (j === 'maluca') m = '<div class="meio"><p class="dica"><small>Dica</small>' + esc(g.tipo) + '</p><div class="letras' + (g.pal.length > 8 ? ' muitas' : '') + '" id="letras">' + letras() + '</div>' + (lado || rel) + '</div>';
+      else if (j === 'foto') m = '<div class="foto"><div class="tela"><canvas id="foto" width="8" height="5"></canvas></div><div class="ao">' + (visto ? '<p class="nome' + (g.pal.length > 14 ? ' longo' : '') + '">' + esc(g.pal) + '</p>' : g.f === 'vale' ? '<h2>O que é?</h2><p class="vale" id="vale"></p>' : '') + (lado || rel) + (visto ? '<small>Foto: Wikimedia Commons. Autores em creditos.html</small>' : '') + '</div></div>';
+      else m = visto ? '<div class="foto"><div class="tela">' + foto(g.im) + '</div><div class="ao"><p class="sub">Sumiu:</p><p class="nome' + (g.pal.length > 14 ? ' longo' : '') + '">' + esc(g.pal) + '</p>' + lado + '<small>Foto: Wikimedia Commons. Autores em creditos.html</small></div></div>' :
+        g.f === 'carrega' ? '<div class="meio">' + lado + '</div>' : '<h2 class="ordem">' + (g.f === 'decora' ? 'Decorem as fotos!' : 'Qual foto sumiu?') + '</h2><div class="grade g' + g.fs.length + '">' + g.fs.map(function (u) { return '<div>' + (g.f !== 'decora' && u === g.im ? '' : foto(u)) + '</div>'; }).filter(function (x) { return x !== '<div></div>'; }).join('') + '</div>' + (lado || rel);
+    } else if (g.f === 'res') {
       m = '<div class="meio"><h1>' + resultado() + '</h1>' + (j === 'verdade' ? '<p class="sub"><b>' + (g.v ? 'É verdade!' : 'É mentira!') + '</b> ' + g.e + '</p><p class="sub frase">' + g.q + '</p>' : g.rev ? segredo() : P.mostraEx() ? exemplos() : '') + '</div>';
     } else if (j === 'pistas') {
       m = '<ol class="pistas">' + g.p.map(function (x, i) { var v = i < g.n || g.rev; return '<li class="' + (v ? '' : 'oculta') + (i === g.n - 1 && g.f === 'vale' ? ' nova' : '') + '"><b>' + (3 - i) + '</b><span>' + (v ? x : 'Vale ' + (3 - i) + (i === 2 ? ' ponto' : ' pontos')) + '</span></li>'; }).join('') + '</ol>' + (g.rev ? '<h1 class="resposta' + (g.pal.length > 18 ? ' longa' : '') + '">' + g.pal + '</h1>' : '') + rel;
@@ -127,7 +212,11 @@ function abrirTV() {
   function andar() {
     var g = S.g, mudo = document.getElementById('mudo'), calado = !(ctx && ctx.state === 'running');
     if (mudo) mudo.style.display = calado ? 'block' : 'none';
+    if (S.tela === 'jogo' && S.jogo === 'foto') desenhar();
     if (S.tela !== 'jogo' || !g || !(g.fim || g.par)) return;
+    var va = document.getElementById('vale'), le = document.getElementById('letras'), t;
+    if (va) { t = P.valor() === 1 ? 'Vale 1 ponto' : 'Vale ' + P.valor() + ' pontos'; if (va.textContent !== t) va.textContent = t; }
+    if (le) { t = letras(); if (t !== postas) { postas = t; le.innerHTML = t; } }
     var r = g.par || Math.max(0, g.fim - Date.now()), e = document.getElementById('seg'), b = document.getElementById('barra'), s = Math.ceil(r / 1000);
     if (b) b.style.width = r / g.dur * 100 + '%';
     if (e) { e.textContent = s; e.className = s <= 5 ? 'fimzinho' : ''; }
@@ -136,14 +225,16 @@ function abrirTV() {
   function pintar() {
     acs = P.acoes();
     var h = S.tela === 'inicio' ? inicio() : S.tela === 'ajuste' ? ajuste() : S.tela === 'fim' ? fim() : partida();
+    buscar();
     if (h === ultimo) return;
-    ultimo = h; seg = -1; foco = '';
+    ultimo = h; seg = -1; foco = ''; postas = '';
     var f = document.activeElement, k = f && f.dataset && f.dataset.a ? [f.dataset.a, f.dataset.v] : [], j = S.jogo;
     document.body.className = 'j-' + j + ' t-' + S.tela + ' n' + S.times + (S.g ? ' f-' + S.g.f : '');
     app.innerHTML = h + '<div id="mudo">Som desligado. Aperte qualquer botão do controle para ligar.</div>';
     var bs = [].slice.call(app.querySelectorAll('button'));
     var alvo = S.tela === 'inicio' ? bs.filter(function (b) { return b.dataset.v === j; })[0] : bs.filter(function (b) { return b.dataset.a === k[0] && b.dataset.v === k[1] && k[0] !== 'ajuste' && k[0] !== 'pausar'; })[0] || app.querySelector('.forte') || app.querySelector('footer button:not([data-a=ajuste])');
     mostra(j); if (alvo) alvo.focus({ preventScroll: true });
+    if (j === 'foto') desenhar(true);
     andar();
     if (S.tela !== 'inicio' && !(history.state && history.state.dentro)) try { history.pushState({ dentro: 1 }, ''); } catch (e) {}
   }
