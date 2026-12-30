@@ -182,3 +182,50 @@ header>b{margin-right:1.4rem;font-weight:800}
 .j-maluca .dica{margin-bottom:1rem}
 
 .mao a{color:inherit}
+
+/* participantes */
+.t4{background:#7a2bd0!important;color:#fff}.t5{background:#ff8a1f!important;color:var(--tinta)}.t6{background:#0a8f9c!important;color:#fff}.t7{background:#e0479e!important;color:var(--tinta)}
+.tv footer .t4,.tv footer .t5,.tv footer .t6,.tv footer .t7{border-color:#fff;background-clip:border-box;font-size:2.2rem;padding:.8rem 2.2rem}
+.pontos span{white-space:nowrap}.pontos u{text-decoration:none}
+.tv main .quem{font-size:5rem}
+.tv .muitos header{font-size:1.5rem}.muitos header>b{display:none}
+.muitos .pontos span{margin-left:.6rem;padding:.2rem 1.1rem}.muitos .pontos b{font-size:1.9rem;margin-left:.2rem}
+.muitos .pontos u{display:inline-block;max-width:6.4rem;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
+.tv .muitos footer{flex-wrap:wrap}
+.tv .muitos footer button{font-size:1.7rem;padding:.4rem 1.3rem;margin:.35rem .8rem .35rem 0}
+.tv .muitos footer .forte{font-size:2.3rem;padding:.6rem 2.6rem}
+.muitos .foto .tela{height:33rem}.muitos .foto .tela i{height:32rem}
+.muitos .res{font-size:2.1rem;margin-bottom:.7rem}.muitos .res div{height:3.4rem}.muitos .res b{font-size:2.8rem}
+.tv .muitos .final h1{font-size:5rem;margin-bottom:1.6rem}
+.quem-vai{flex:1;margin-right:3rem;display:flex;flex-direction:column}
+.quem-vai h1{font-size:5rem;margin-bottom:1.6rem}
+.lista{margin:0 -.5rem}
+.tv .lista button{margin:.5rem;padding:.5rem 1.6rem;border-color:#fff;background-clip:border-box;font-size:2rem}
+.lista small{font-size:1.4rem;font-weight:600;margin-left:.5rem;text-decoration:underline}
+.tv .nomes .cel{font-size:1.8rem}
+.tv #nome{width:100%;border:.35rem solid var(--tinta);border-radius:1.6rem;padding:.6rem 1.6rem;font-size:3.2rem;font-weight:800;outline:0;background:#fff}
+.tv #nome:focus{box-shadow:0 0 0 .5rem #ffd23f}
+#aviso{min-height:2.6rem;font-size:1.7rem;color:#b3142a;padding-left:.4rem}
+.teclas{display:flex;flex-wrap:wrap;margin:0 -.35rem}
+.tv .teclas button{width:5.1rem;height:5.1rem;margin:.35rem;padding:0;border-radius:1.2rem;background:#eeeaf6;font-size:2.3rem;font-weight:800}
+.tv .teclas .meia{width:10.9rem;font-size:1.8rem}
+.tv .soma{background:#ffd23f}
+.mao .add{margin:0 0 20px}.mao .add p{margin-bottom:10px}.mao .add p:empty{display:none}
+.mao .add span{display:inline-block;border-radius:20px;padding:4px 14px;margin:0 2px 6px 0}
+.mao .add input{letter-spacing:0;text-transform:none;font-size:24px}
+.mao .t4,.mao .t5,.mao .t6,.mao .t7{border:3px solid #fff}
+.mao .botoes .t4,.mao .botoes .t5,.mao .botoes .t6,.mao .botoes .t7{flex:1 1 40%;padding:10px 8px;font-size:19px}
+.mao .tira{background:rgba(255,255,255,.35);color:inherit;min-height:48px}.mao .botoes .tira{flex:1 1 40%;font-size:17px}
+.tv .teclas button{width:4.6rem;height:4.6rem;margin:.3rem;font-size:2.1rem}.teclas{margin:0 -.3rem}
+.tv .teclas .meia{width:9.8rem;font-size:1.7rem}
+.tv .nomes .painel{padding:1.8rem 2.6rem}.tv .nomes .linha{margin-top:1rem}
+.tv .aperta .forte{font-size:2rem;padding:.6rem 1.8rem}
+.tv .aperta .linha button{margin-bottom:0}
+.tv .aperta .pede{margin-top:1rem}
+.tv .aperta .pede{padding-top:.8rem;padding-bottom:.8rem}
+.tv .aperta .pede svg,.tv .aperta .pede canvas,.tv .aperta .pede img{width:9.5rem;height:9.5rem}
+.muitos .ordem{margin-top:1.2rem}.muitos .grade{margin-top:.4rem}.muitos .grade div{height:13.6rem}.muitos .grade.g12 div{height:12rem}
+.tv .aperta .pede .qr{width:9rem;height:9rem;padding:0;flex:none}.tv .aperta .pede .qr svg{width:9rem;height:9rem}
+.tv .aperta .pede{font-size:1.7rem}
+.tv .aperta{padding-top:1.4rem;padding-bottom:1.4rem}
+.tv .aperta .leve{font-size:1.5rem;padding:.7rem 1.3rem}

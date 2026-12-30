@@ -11,10 +11,12 @@ function abrirTV() {
 
   try { var a = JSON.parse(localStorage.getItem('algazarra5')); if (a && Date.now() - a.em < 36e5) S = a.S; } catch (e) {}
   if (!S) S = novoEstado();
+  if (!S.nomes) { S.nomes = []; delete S.times; S.tela = 'inicio'; S.g = null; ['foto', 'sumiu'].forEach(function (x) { ['f', 'm', 'd'].forEach(function (n) { delete S.usadas[x + n]; }); }); }
+  try { if (!S.nomes.length) { var ns = JSON.parse(localStorage.getItem('algazarra-nomes')); if (Array.isArray(ns)) S.nomes = ns.filter(function (x) { return typeof x === 'string' && x; }).slice(0, MAXIMO); } } catch (e) {}
   if (!Sala.valida(S.cod || '')) S.cod = Sala.nova(Math.floor(Math.random() * Sala.total));
   function temCel() { return no && !!S.apr && Date.now() - celEm < 14000; }
   P = Jogo(S, som, temCel);
-  function guardar() { try { localStorage.setItem('algazarra5', JSON.stringify({ em: Date.now(), S: S })); } catch (e) {} }
+  function guardar() { try { localStorage.setItem('algazarra5', JSON.stringify({ em: Date.now(), S: S })); localStorage.setItem('algazarra-nomes', JSON.stringify(S.nomes)); } catch (e) {} }
 
   // ---------- som (os navegadores só liberam depois do primeiro toque) ----------
   function ligarSom() { if (ctx && ctx.state === 'running') return; var A = window.AudioContext || window.webkitAudioContext; if (!A) return; if (!ctx) ctx = new A(); if (ctx.state === 'suspended') ctx.resume(); }
@@ -73,7 +75,7 @@ function abrirTV() {
     var c = document.getElementById('foto'), g = S.g; if (!c || !img || !img.naturalWidth) return;
     var L = img.naturalWidth, A = img.naturalHeight, r = Math.min(960 / L, 600 / A), w = Math.round(L * r), h = Math.round(A * r);
     if (c.width !== w || c.height !== h) { c.width = w; c.height = h; tudo = true; }
-    var rem = parseFloat(document.documentElement.style.fontSize) || 10, q = Math.min(56 / w, 37 / h); c.style.width = w * q + 'rem'; c.style.height = h * q + 'rem';
+    var rem = parseFloat(document.documentElement.style.fontSize) || 10, q = Math.min(56 / w, (S.nomes.length > 4 ? 32 : 37) / h); c.style.width = w * q + 'rem'; c.style.height = h * q + 'rem';
     var p = Math.pow(P.passou(), LENTO[S.nivel]), x = c.getContext('2d'), i, k;
     if (p >= 1) { if (desenhou !== 'fim' || tudo) { x.imageSmoothingEnabled = true; pinta(x, w, h); desenhou = 'fim'; } return; }
     if (g.modo === 0) {
@@ -114,22 +116,23 @@ function abrirTV() {
   function chave() { return S.tela + S.jogo + (S.g ? S.g.rod + S.g.f + (S.g.n || '') + (S.g.par ? 'p' : '') : ''); }
   function espalhar() {
     if (!S.apr) return;
-    var g = S.g, j = S.jogo, m = { tela: chave(), jogo: j, t: S.tela === 'ajuste' ? JOGOS[j].nome + ': escolha o nível' : S.tela === 'fim' ? 'Fim de jogo' : 'Escolha o jogo', b: P.acoes(), ack: vistos[S.apr] || 0 };
+    var g = S.g, j = S.jogo, m = { tela: chave(), jogo: j, t: S.tela === 'nomes' ? 'Quem vai brincar?' : S.tela === 'ajuste' ? JOGOS[j].nome + ': escolha o nível' : S.tela === 'fim' ? 'Fim de jogo' : 'Escolha o jogo', b: P.acoes(), ack: vistos[S.apr] || 0 };
+    if (S.tela === 'ajuste' || S.tela === 'nomes') { m.nomes = S.nomes; m.max = MAXIMO; }
     if (S.tela === 'jogo') {
       m.resta = g.par || (g.fim ? Math.max(1, g.fim - Date.now()) : 0); m.par = !!g.par;
       if (g.f === 'res') m.t = resultado();
-      else if (j === 'mimica') m.t = 'Time ' + TIMES[g.time] + (g.f === 'chama' ? ': mostre a palavra a quem vai atuar' : g.f === 'acabou' ? ': tempo esgotado' : ' está adivinhando');
+      else if (j === 'mimica') m.t = g.f === 'chama' ? 'Mostre a palavra só para ' + S.nomes[g.time] : g.f === 'acabou' ? 'Tempo esgotado. Alguém acertou?' : S.nomes[g.time] + ' está atuando';
       else if (j === 'pistas') m.t = g.f === 'acabou' ? 'Alguém acertou?' : 'Pista ' + g.n + ': ' + g.p[g.n - 1];
       else if (j === 'letra') m.t = (g.f === 'acabou' ? 'Tempo esgotado: ' : '') + g.tema + ' com ' + g.letra;
-      else if (GRITA[j]) m.t = g.f === 'carrega' ? 'Buscando a foto…' : g.f === 'decora' ? 'Decorem as fotos' : g.f === 'acabou' ? 'Alguém acertou?' : JOGOS[j].nome;
+      else if (GRITA[j]) m.t = g.f === 'carrega' ? 'Buscando a foto…' : g.f === 'decora' ? 'Decorem as fotos (você já pode ver qual vai sumir)' : g.f === 'acabou' ? 'Alguém acertou?' : JOGOS[j].nome;
       else m.t = g.q;
-      if (j === 'mimica' || j === 'pistas' || (GRITA[j] && g.f !== 'carrega' && g.f !== 'decora')) m.seg = g.pal;
+      if (j === 'mimica' || j === 'pistas' || (GRITA[j] && g.f !== 'carrega')) m.seg = g.pal;
       if (j === 'mimica' && g.f !== 'res') m.dica = 'Dica que está na TV: ' + g.tipo;
       if (P.mostraEx()) m.dica = 'Valia, por exemplo: ' + g.ex.join(', ');
     }
     rede.enviar(Sala.cel(S.cod, S.apr), m);
   }
-  function resultado() { var g = S.g; return g.ganhou >= 0 ? (g.vale === 1 ? '1 ponto' : g.vale + ' pontos') + ' para o ' + TIMES[g.ganhou] + '!' : S.jogo === 'verdade' ? 'O time ' + TIMES[g.time] + ' errou!' : 'Ninguém pontuou'; }
+  function resultado() { var g = S.g; return g.ganhou >= 0 ? (g.vale === 1 ? '1 ponto' : g.vale + ' pontos') + ' para ' + S.nomes[g.ganhou] + (S.jogo === 'mimica' ? ' e ' + S.nomes[g.time] : '') + '!' : S.jogo === 'verdade' ? S.nomes[g.time] + ' errou!' : 'Ninguém pontuou'; }
   function mudou() { guardar(); pintar(); espalhar(); }
   function agir(a, v) { ligarSom(); if (P.agir(a, v)) mudou(); }
   setInterval(function () {
@@ -144,7 +147,7 @@ function abrirTV() {
 
   // ---------- telas ----------
   var acs;
-  function bt(x, dentro) { return '<button data-a="' + x.a + '" data-v="' + esc(x.v) + '" class="' + x.c + '">' + (dentro || x.t) + '</button>'; }
+  function bt(x, dentro) { return '<button data-a="' + x.a + '" data-v="' + esc(x.v) + '" class="' + x.c + '">' + (dentro || esc(x.t)) + '</button>'; }
   function bts(f) { return acs.filter(f || function (x) { return x.a !== 'ajuste'; }).map(function (x) { return bt(x); }).join(''); }
   function sai() { return acs.filter(function (x) { return x.a === 'ajuste'; }).map(function (x) { return bt(x); }).join(''); }
   function endereco() { return location.href.split(/[?#]/)[0].replace(/index\.html$/, ''); }
@@ -166,14 +169,33 @@ function abrirTV() {
     foco = k;
   }
   function ajuste() {
-    var j = JOGOS[S.jogo];
-    return '<div class="dupla"><section class="regras"><div class="arte">' + ARTE[S.jogo] + '</div><h1>' + j.nome + '</h1><ol>' + j.como.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol></section><section class="painel' + (P.falta() ? ' aperta' : '') + '"><h2>Escolha o nível</h2><div class="niveis">' +
-      acs.filter(function (x) { return x.a === 'nivel'; }).map(function (x) { return bt(x, '<b>' + x.t + '</b>'); }).join('') + '</div><div class="linha">' + bts(function (x) { return x.a === 'dur' || x.a === 'times' || x.a === 'mus'; }) + '</div><div class="linha">' +
-      bts(function (x) { return x.a === 'comecar' || x.a === 'voltar'; }) + '</div>' + (P.falta() ? '<div class="cel pede">' + qr() + '<p><b>Conecte o celular do apresentador para começar.</b><br>Só ele vê a palavra. Código ' + S.cod + '</p></div>' : '') + '</section></div>';
+    var j = JOGOS[S.jogo], resp = GRITA[S.jogo] && !temCel();
+    return '<div class="dupla"><section class="regras"><div class="arte">' + ARTE[S.jogo] + '</div><h1>' + j.nome + '</h1><ol>' + j.como.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol></section><section class="painel' + (P.falta() || resp ? ' aperta' : '') + '"><h2>Escolha o nível</h2><div class="niveis">' +
+      acs.filter(function (x) { return x.a === 'nivel'; }).map(function (x) { return bt(x, '<b>' + x.t + '</b>'); }).join('') + '</div><div class="linha">' + bts(function (x) { return x.a === 'dur' || (x.a === 'nomes' && S.nomes.length > 1) || x.a === 'mus'; }) + '</div><div class="linha">' +
+      bts(function (x) { return x.a === 'comecar' || x.a === 'voltar' || (x.a === 'nomes' && S.nomes.length < 2); }) + '</div>' + (P.falta() ? '<div class="cel pede">' + qr() + '<p><b>Conecte o celular do apresentador para começar.</b><br>Só ele vê a palavra. Código ' + S.cod + '</p></div>' : resp ? '<div class="cel pede">' + qr() + '<p><b>Quem controla pode ver a resposta antes.</b><br>Aponte a câmera do celular. Código ' + S.cod + '</p></div>' : '') + '</section></div>';
+  }
+  // Tela dos nomes: teclado que funciona com as setas do controle; quem tem teclado de verdade pode digitar direto.
+  var digitado = '', aviso = '';
+  function nomes() {
+    var cheio = S.nomes.length >= MAXIMO;
+    return '<div class="dupla nomes"><section class="quem-vai"><h1>Quem vai brincar?</h1>' + (S.nomes.length ? '<div class="lista">' + acs.filter(function (x) { return x.a === 'tirar'; }).map(function (x) { return bt({ a: x.a, v: x.v, c: 't' + x.v }, esc(S.nomes[+x.v]) + ' <small>tirar</small>'); }).join('') + '</div>' : '<p class="sub">Coloque pelo menos 2 nomes.</p>') +
+      (temCel() ? '<p class="sub">Dá para digitar os nomes no celular também.</p>' : '<div class="cel">' + qr() + '<p><b>Mais fácil: digite pelo celular</b><br>Aponte a câmera ou use o código ' + S.cod + '.</p></div>') + '</section><section class="painel">' +
+      (cheio ? '<h2>Já são ' + MAXIMO + ' participantes, o máximo.</h2>' : '<input id="nome" maxlength="12" placeholder="Nome" aria-label="Nome do participante" autocomplete="off" spellcheck="false"><p id="aviso"></p><div class="teclas">' + 'ABCDEFGHIJKLMNOPQRSTUVWXYZÃÁÂÉÊÍÓÔÇ'.split('').map(function (l) { return '<button data-k="' + l + '">' + l + '</button>'; }).join('') + '<button data-k=" " class="meia">Espaço</button><button data-k="<" class="meia">Apagar</button></div>') +
+      '<div class="linha">' + (cheio ? '' : '<button data-k="ok" class="soma">Adicionar</button>') + bts(function (x) { return x.a === 'pronto'; }) + '</div></section></div>';
+  }
+  function tecla(k) {
+    var e = document.getElementById('nome'); if (!e) return;
+    aviso = '';
+    if (k === 'ok') {
+      var v = e.value; if (!v.replace(/\s/g, '')) aviso = 'Escreva um nome primeiro.';
+      else { digitado = ''; if (P.agir('add', v)) { ligarSom(); som('pista'); mudou(); return; } digitado = v; aviso = 'Esse nome já está na lista.'; }
+    } else if (k === '<') e.value = e.value.slice(0, -1);
+    else if (e.value.length < 12) e.value += e.value && e.value.slice(-1) !== ' ' ? k.toLowerCase() : k;
+    digitado = e.value; document.getElementById('aviso').textContent = aviso;
   }
   function topo() {
     var g = S.g;
-    return '<header><b>' + JOGOS[S.jogo].nome + '</b><span>' + NIVEIS[S.nivel].nome + ' · ' + g.rod + ' de ' + P.total() + '</span><div class="pontos">' + g.pts.map(function (x, i) { return '<span class="t' + i + '">' + TIMES[i] + ' <b>' + x + '</b></span>'; }).join('') + '</div></header>';
+    return '<header><b>' + JOGOS[S.jogo].nome + '</b><span>' + NIVEIS[S.nivel].nome + ' · ' + g.rod + ' de ' + P.total() + '</span><div class="pontos">' + g.pts.map(function (x, i) { return '<span class="t' + i + '">' + '<u>' + esc(S.nomes[i]) + '</u> <b>' + x + '</b></span>'; }).join('') + '</div></header>';
   }
   function segredo() { return '<p class="segredo' + (S.g.pal.length > 18 ? ' longo' : '') + '">' + esc(S.g.pal) + '</p>'; }
   function exemplos() { return '<div class="ex"><b>' + (S.g.f === 'acabou' ? 'Tempo esgotado! ' : '') + 'Valia, por exemplo:</b><p>' + S.g.ex.map(function (x) { return '<span>' + x + '</span>'; }).join(' ') + '</p></div>'; }
@@ -184,7 +206,7 @@ function abrirTV() {
       '<div class="rel' + (g.par ? ' parado' : '') + '"><b id="seg"></b><div class="tempo"><i id="barra"></i></div>' + (manda ? (g.par ? '<span>Pausado</span>' : '') : pausa.map(function (x) { return bt(x); }).join('')) + '</div>';
     if (GRITA[j]) {
       var lado = g.f === 'carrega' ? '<p class="sub">' + (falhas > 3 ? 'Não consegui buscar as fotos. Confira a internet da TV. Tentando de novo…' : 'Buscando a foto…') + '</p>' : '', visto = g.f === 'res' || g.rev;
-      if (g.f === 'res') lado = '<h2>' + resultado() + '</h2>';
+      if (g.f === 'res') lado = '<h2>' + esc(resultado()) + '</h2>';
       else if (g.rev) lado = '<h2>Quem acertou?</h2>';
       else if (g.f === 'acabou') lado = '<p class="sub esgotado">Tempo esgotado!</p>';
       if (j === 'maluca') m = '<div class="meio"><p class="dica"><small>Dica</small>' + esc(g.tipo) + '</p><div class="letras' + (g.pal.length > 8 ? ' muitas' : '') + '" id="letras">' + letras() + '</div>' + (lado || rel) + '</div>';
@@ -192,12 +214,12 @@ function abrirTV() {
       else m = visto ? '<div class="foto"><div class="tela">' + foto(g.im) + '</div><div class="ao"><p class="sub">Sumiu:</p><p class="nome' + (g.pal.length > 14 ? ' longo' : '') + '">' + esc(g.pal) + '</p>' + lado + '<small>Foto: Wikimedia Commons. Autores em creditos.html</small></div></div>' :
         g.f === 'carrega' ? '<div class="meio">' + lado + '</div>' : '<h2 class="ordem">' + (g.f === 'decora' ? 'Decorem as fotos!' : 'Qual foto sumiu?') + '</h2><div class="grade g' + g.fs.length + '">' + g.fs.map(function (u) { return '<div>' + (g.f !== 'decora' && u === g.im ? '' : foto(u)) + '</div>'; }).filter(function (x) { return x !== '<div></div>'; }).join('') + '</div>' + (lado || rel);
     } else if (g.f === 'res') {
-      m = '<div class="meio"><h1>' + resultado() + '</h1>' + (j === 'verdade' ? '<p class="sub"><b>' + (g.v ? 'É verdade!' : 'É mentira!') + '</b> ' + g.e + '</p><p class="sub frase">' + g.q + '</p>' : g.rev ? segredo() : P.mostraEx() ? exemplos() : '') + '</div>';
+      m = '<div class="meio"><h1>' + esc(resultado()) + '</h1>' + (j === 'verdade' ? '<p class="sub"><b>' + (g.v ? 'É verdade!' : 'É mentira!') + '</b> ' + g.e + '</p><p class="sub frase">' + g.q + '</p>' : g.rev ? segredo() : P.mostraEx() ? exemplos() : '') + '</div>';
     } else if (j === 'pistas') {
       m = '<ol class="pistas">' + g.p.map(function (x, i) { var v = i < g.n || g.rev; return '<li class="' + (v ? '' : 'oculta') + (i === g.n - 1 && g.f === 'vale' ? ' nova' : '') + '"><b>' + (3 - i) + '</b><span>' + (v ? x : 'Vale ' + (3 - i) + (i === 2 ? ' ponto' : ' pontos')) + '</span></li>'; }).join('') + '</ol>' + (g.rev ? '<h1 class="resposta' + (g.pal.length > 18 ? ' longa' : '') + '">' + g.pal + '</h1>' : '') + rel;
     } else if (j === 'mimica') {
-      m = '<div class="lado"><div class="arte">' + ARTE.mimica + '</div><div>' + (g.f === 'chama' ? '<h1>Vez do time ' + TIMES[g.time] + '</h1><p class="sub">Escolham quem vai atuar. O apresentador mostra a palavra no celular só para essa pessoa.</p>' : g.rev ? '<p class="sub">Tempo esgotado! A palavra era:</p>' + segredo() : '<h1>Time ' + TIMES[g.time] + ', adivinhe!</h1><p class="dica"><small>Dica</small>' + g.tipo + '</p>' + rel) + '</div></div>';
-    } else if (j === 'verdade') m = '<div class="lado"><div class="arte">' + ARTE.verdade + '</div><div><p class="sub">Time ' + TIMES[g.time] + ', é verdade ou mentira?</p><h1 class="frase">' + g.q + '</h1>' + rel + '</div></div>';
+      m = '<div class="lado"><div class="arte">' + ARTE.mimica + '</div><div>' + (g.f === 'chama' ? '<h1>Vez de ' + esc(S.nomes[g.time]) + '</h1><p class="sub">O apresentador mostra a palavra no celular só para ' + esc(S.nomes[g.time]) + ', que faz a mímica para os outros.</p>' : g.rev ? '<p class="sub">Tempo esgotado! A palavra era:</p>' + segredo() : '<h1 class="quem">Adivinhem a mímica de ' + esc(S.nomes[g.time]) + '!</h1><p class="dica"><small>Dica</small>' + g.tipo + '</p>' + rel) + '</div></div>';
+    } else if (j === 'verdade') m = '<div class="lado"><div class="arte">' + ARTE.verdade + '</div><div><p class="sub">' + esc(S.nomes[g.time]) + ', é verdade ou mentira?</p><h1 class="frase">' + g.q + '</h1>' + rel + '</div></div>';
     else {
       m = '<div class="lado letra"><div class="ficha">' + g.letra + '</div><div>' + (g.f === 'acabou' ? '' : '<p class="sub">Grite uma palavra com ' + g.letra + '</p>') + '<h1' + (g.tema.length > 24 ? ' class="frase"' : '') + '>' + g.tema + '</h1>' + (P.mostraEx() ? exemplos() : rel) + '</div></div>';
       nota = 'Quem gritou primeiro?';
@@ -207,7 +229,7 @@ function abrirTV() {
   }
   function fim() {
     var r = S.g.pts.map(function (x, i) { return { i: i, x: x }; }).sort(function (a, b) { return b.x - a.x; }), m = Math.max(1, r[0].x), e = r[1].x === r[0].x;
-    return '<main class="final"><h1>' + (e ? 'Deu empate!' : 'Time ' + TIMES[r[0].i] + ' venceu!') + '</h1>' + r.map(function (t) { return '<div class="res"><span>' + TIMES[t.i] + '</span><div><i class="t' + t.i + '" style="width:' + (t.x / m * 100) + '%"></i></div><b>' + t.x + '</b></div>'; }).join('') + '</main><footer>' + bts(function () { return true; }) + '</footer>';
+    return '<main class="final"><h1>' + (e ? 'Deu empate!' : esc(S.nomes[r[0].i]) + ' venceu!') + '</h1>' + r.map(function (t) { return '<div class="res"><span>' + esc(S.nomes[t.i]) + '</span><div><i class="t' + t.i + '" style="width:' + (t.x / m * 100) + '%"></i></div><b>' + t.x + '</b></div>'; }).join('') + '</main><footer>' + bts(function () { return true; }) + '</footer>';
   }
   function andar() {
     var g = S.g, mudo = document.getElementById('mudo'), calado = !(ctx && ctx.state === 'running');
@@ -224,32 +246,40 @@ function abrirTV() {
   }
   function pintar() {
     acs = P.acoes();
-    var h = S.tela === 'inicio' ? inicio() : S.tela === 'ajuste' ? ajuste() : S.tela === 'fim' ? fim() : partida();
+    var h = S.tela === 'inicio' ? inicio() : S.tela === 'ajuste' ? ajuste() : S.tela === 'nomes' ? nomes() : S.tela === 'fim' ? fim() : partida();
     buscar();
     if (h === ultimo) return;
     ultimo = h; seg = -1; foco = ''; postas = '';
     var f = document.activeElement, k = f && f.dataset && f.dataset.a ? [f.dataset.a, f.dataset.v] : [], j = S.jogo;
-    document.body.className = 'j-' + j + ' t-' + S.tela + ' n' + S.times + (S.g ? ' f-' + S.g.f : '');
+    document.body.className = 'j-' + j + ' t-' + S.tela + ' n' + S.nomes.length + (S.nomes.length > 4 ? ' muitos' : '') + (S.g ? ' f-' + S.g.f : '');
     app.innerHTML = h + '<div id="mudo">Som desligado. Aperte qualquer botão do controle para ligar.</div>';
+    var campo = document.getElementById('nome'), tk = f && f.dataset ? f.dataset.k : '', noCampo = f && f.id === 'nome';
+    if (campo) campo.value = digitado;
     var bs = [].slice.call(app.querySelectorAll('button'));
-    var alvo = S.tela === 'inicio' ? bs.filter(function (b) { return b.dataset.v === j; })[0] : bs.filter(function (b) { return b.dataset.a === k[0] && b.dataset.v === k[1] && k[0] !== 'ajuste' && k[0] !== 'pausar'; })[0] || app.querySelector('.forte') || app.querySelector('footer button:not([data-a=ajuste])');
+    var alvo = S.tela === 'nomes' && campo ? (noCampo ? campo : bs.filter(function (b) { return b.dataset.k === (tk && tk !== 'ok' ? tk : 'A'); })[0]) : S.tela === 'inicio' ? bs.filter(function (b) { return b.dataset.v === j; })[0] : bs.filter(function (b) { return b.dataset.a === k[0] && b.dataset.v === k[1] && k[0] !== 'ajuste' && k[0] !== 'pausar'; })[0] || app.querySelector('.forte') || app.querySelector('footer button:not([data-a=ajuste])');
     mostra(j); if (alvo) alvo.focus({ preventScroll: true });
     if (j === 'foto') desenhar(true);
     andar();
     if (S.tela !== 'inicio' && !(history.state && history.state.dentro)) try { history.pushState({ dentro: 1 }, ''); } catch (e) {}
   }
 
-  app.addEventListener('click', function (e) { var b = e.target.closest('[data-a]'); if (b) agir(b.dataset.a, b.dataset.v); });
+  app.addEventListener('click', function (e) { var t = e.target.closest('[data-k]'); if (t) { ligarSom(); tecla(t.dataset.k); return; } var b = e.target.closest('[data-a]'); if (b) agir(b.dataset.a, b.dataset.v); });
   function destaque(e) { var b = e.target.closest && e.target.closest('[data-a=jogo]'); if (b) mostra(b.dataset.v); }
   app.addEventListener('focusin', destaque); app.addEventListener('mouseover', destaque);
   addEventListener('popstate', function () { agir('atras'); });
   addEventListener('keydown', function (e) {
     ligarSom();
+    var campo = document.getElementById('nome'), nele = campo && document.activeElement === campo;
+    if (campo) {
+      if (nele && e.keyCode === 13) { e.preventDefault(); tecla('ok'); return; }
+      if (nele && (e.keyCode === 37 || e.keyCode === 39)) return;
+      if (!nele && !e.ctrlKey && !e.metaKey && !e.altKey && ((e.key && e.key.length === 1 && e.key !== ' ') || e.keyCode === 8 || e.key === 'Dead')) campo.focus();
+    }
     if (e.keyCode === 461 || e.keyCode === 10009 || e.keyCode === 27) { if (S.tela !== 'inicio') { e.preventDefault(); agir('atras'); } return; }
     var d = { 37: [-1, 0], 38: [0, -1], 39: [1, 0], 40: [0, 1] }[e.keyCode]; if (!d) return;
     e.preventDefault();
     var bs = [].slice.call(app.querySelectorAll('button')), at = document.activeElement, melhor, m = 1e9;
-    if (bs.indexOf(at) < 0) return bs[0] && bs[0].focus();
+    if (bs.indexOf(at) < 0 && !nele) return bs[0] && bs[0].focus();
     var r = at.getBoundingClientRect();
     bs.forEach(function (b) { // botão mais próximo na direção da seta
       if (b === at) return;
@@ -259,6 +289,7 @@ function abrirTV() {
     });
     if (melhor) melhor.focus();
   });
+  app.addEventListener('input', function (e) { if (e.target.id === 'nome') digitado = e.target.value; });
   addEventListener('pointerdown', ligarSom);
   ligarSom(); conectar(); pintar();
 }

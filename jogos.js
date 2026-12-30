@@ -3,24 +3,24 @@
 var ORDEM = ['foto', 'pistas', 'mimica', 'verdade', 'letra', 'sumiu', 'maluca'];
 var JOGOS = {
   pistas: { nome: '3 Pistas', cel: true, curto: 'Descubra o que é. Quanto menos pistas, mais pontos.',
-    como: ['A TV mostra uma pista de cada vez, da mais difícil para a mais fácil.', 'O time que souber grita. O apresentador confere a resposta escondida no celular dele.', 'Acertou na 1ª pista vale 3 pontos, na 2ª vale 2 e na 3ª vale 1. Errou? O jogo continua.'] },
-  mimica: { nome: 'Mímica', cel: true, curto: 'Uma pessoa atua em silêncio e o time adivinha.',
-    como: ['O apresentador mostra a palavra no celular dele só para quem vai atuar.', 'Quem atua não fala, não faz som e não mexe os lábios.', 'O time acertou antes do tempo acabar? Ganha 1 ponto.'] },
-  verdade: { nome: 'Verdade ou Mentira?', curto: 'A frase é verdadeira ou inventada? O time decide.',
-    como: ['A TV mostra uma frase para o time da vez.', 'O time conversa e responde: verdade ou mentira?', 'A TV confere na hora e conta o porquê. Acertou, 1 ponto.'] },
+    como: ['A TV mostra uma pista de cada vez, da mais difícil para a mais fácil.', 'Quem souber grita. O apresentador confere a resposta escondida no celular dele.', 'Acertou na 1ª pista vale 3 pontos, na 2ª vale 2 e na 3ª vale 1. Errou? O jogo continua.'] },
+  mimica: { nome: 'Mímica', cel: true, curto: 'Uma pessoa atua em silêncio e os outros adivinham.',
+    como: ['O apresentador mostra a palavra no celular dele só para quem vai atuar.', 'Quem atua não fala, não faz som e não mexe os lábios.', 'Alguém acertou a tempo? Quem adivinhou ganha 1 ponto, e quem atuou também.'] },
+  verdade: { nome: 'Verdade ou Mentira?', curto: 'A frase é verdadeira ou inventada? Você decide.',
+    como: ['A TV mostra uma frase para o participante da vez.', 'Ele responde sozinho: verdade ou mentira?', 'A TV confere na hora e conta o porquê. Acertou, 1 ponto.'] },
   letra: { nome: 'Solta a Letra', curto: 'Grite primeiro uma palavra com a letra que saiu.',
-    como: ['A TV mostra um tema e uma letra.', 'Todo mundo joga junto: grite uma palavra que comece com ela.', 'Ficou em dúvida? Pause o tempo, confira e dê o ponto ao time que gritou primeiro.'] },
+    como: ['A TV mostra um tema e uma letra.', 'Todo mundo joga junto: grite uma palavra que comece com ela.', 'Ficou em dúvida? Pause o tempo, confira e dê o ponto a quem gritou primeiro.'] },
   foto: { nome: 'Imagem Secreta', curto: 'A imagem aparece aos poucos. Descubra o que é antes de todo mundo.',
-    como: ['Uma foto escondida vai aparecendo durante 1 minuto.', 'Quem souber grita. Pause, ouça a resposta e aperte Ver resposta.', 'Acertou no começo vale 3 pontos, no meio vale 2 e no fim vale 1.'] },
+    como: ['Uma foto escondida vai aparecendo durante 1 minuto.', 'Quem souber grita. Pause, ouça e aperte Ver resposta. Quem controla pelo celular já vê a resposta antes.', 'Acertar nos primeiros 25 segundos vale 3 pontos. Depois vale 2, e no final vale 1.'] },
   sumiu: { nome: 'O que Sumiu?', curto: 'Decore as fotos. Uma delas vai desaparecer.',
     como: ['A TV mostra várias fotos por alguns segundos. Decore todas.', 'Elas trocam de lugar e uma some.', 'Grite qual sumiu. Aperte Ver resposta e dê 1 ponto a quem acertou primeiro.'] },
   maluca: { nome: 'Letras Malucas', curto: 'As letras estão fora de ordem. Que palavra é essa?',
     como: ['A TV mostra uma dica e uma palavra com as letras misturadas.', 'Quem descobrir grita. Com o passar do tempo, algumas letras vão para o lugar certo.', 'Aperte Ver resposta para conferir e dê 1 ponto a quem acertou primeiro.'] }
 };
 var NIVEIS = { f: { nome: 'Fácil' }, m: { nome: 'Médio' }, d: { nome: 'Difícil' } };
-var TIMES = ['Azul', 'Vermelho', 'Verde', 'Amarelo'];
-var DURACAO = { nomes: ['Curta', 'Normal', 'Longa'], letra: [8, 12, 20], foto: [5, 10, 15], sumiu: [5, 10, 15], maluca: [8, 12, 20], pistas: [6, 10, 15], mimica: [3, 5, 8], verdade: [3, 5, 8] };
-var POR_TIME = { mimica: 1, verdade: 1 }; // nestes, a duração conta as vezes de cada time
+var MAXIMO = 8; // participantes
+var DURACAO = { nomes: ['Curta', 'Normal', 'Longa'], letra: [8, 12, 20], foto: [5, 10, 15], sumiu: [5, 10, 15], maluca: [8, 12, 20], pistas: [6, 10, 15], mimica: [2, 3, 5], verdade: [2, 3, 5] };
+var POR_TIME = { mimica: 1, verdade: 1 }; // nestes, a duração conta as vezes de cada participante
 var GRITA = { foto: 1, sumiu: 1, maluca: 1 }; // a TV guarda a resposta: Ver resposta e depois o ponto
 var DECORAR = 12, QUANTAS = { f: 6, m: 8, d: 12 }; // O que Sumiu?: segundos para decorar e número de fotos
 var TEMPO = { foto: { f: 60, m: 60, d: 60 }, sumiu: { f: 35, m: 35, d: 35 }, maluca: { f: 45, m: 45, d: 45 }, letra: { f: 35, m: 35, d: 35 }, pistas: { f: 35, m: 35, d: 35 }, mimica: { f: 45, m: 45, d: 45 }, verdade: { f: 35, m: 35, d: 35 } }; // segundos
@@ -131,7 +131,7 @@ function frase(c) {
   return { q: monta(n), v: false, e: 'O certo é: ' + monta(certo) };
 }
 
-function novoEstado() { return { cod: '', tela: 'inicio', jogo: ORDEM[0], nivel: 'f', times: 2, dur: 1, g: null, usadas: {} }; }
+function novoEstado() { return { cod: '', tela: 'inicio', jogo: ORDEM[0], nivel: 'f', nomes: [], dur: 1, g: null, usadas: {} }; }
 
 function Jogo(S, som, temCel) {
   function agora() { return Date.now(); }
@@ -148,18 +148,18 @@ function Jogo(S, som, temCel) {
   function relogio(f, s) { var g = S.g; g.f = f; g.par = 0; g.dur = s * 1000; g.fim = s ? agora() + s * 1000 : 0; }
   function carta() { return tira(S.jogo + S.nivel, PALAVRAS[S.jogo][S.nivel]); }
   function tempo() { return TEMPO[S.jogo][S.nivel]; }
-  function total() { return DURACAO[S.jogo][S.dur] * (POR_TIME[S.jogo] ? S.times : 1); }
+  function total() { return DURACAO[S.jogo][S.dur] * (POR_TIME[S.jogo] ? S.nomes.length : 1); }
   function falta() { return !!JOGOS[S.jogo].cel && !temCel(); }
 
   function comecar() {
     S.tela = 'jogo'; S.g = { rod: 0, pts: [], fim: 0, par: 0 };
-    for (var i = 0; i < S.times; i++) S.g.pts.push(0);
+    for (var i = 0; i < S.nomes.length; i++) S.g.pts.push(0);
     rodada();
   }
   function rodada() {
     var g = S.g, c;
     if (g.rod >= total()) { S.tela = 'fim'; g.fim = 0; som('fim'); return; }
-    g.rod++; g.ganhou = -1; g.vale = 0; g.ex = []; g.rev = false; g.time = (g.rod - 1) % S.times;
+    g.rod++; g.ganhou = -1; g.vale = 0; g.ex = []; g.rev = false; g.time = (g.rod - 1) % S.nomes.length;
     if (S.jogo === 'mimica') { palavra(); relogio('chama', 0); }
     if (S.jogo === 'verdade') { c = frase(carta()); g.q = c.q; g.v = c.v; g.e = c.e; relogio('vale', tempo()); }
     if (S.jogo === 'pistas') { c = carta(); g.pal = c.r; g.p = c.p; g.n = 1; relogio('vale', tempo()); }
@@ -194,7 +194,7 @@ function Jogo(S, som, temCel) {
   function sumir() { S.g.fs = mistura(S.g.fs.slice()); relogio('vale', tempo()); som('revela'); }
   // Quanto do tempo já passou (0 a 1). Na Imagem Secreta, decide o quanto aparece e quantos pontos vale.
   function passou() { var g = S.g, r = g.par || (g.fim ? Math.max(0, g.fim - agora()) : 0); return g.f === 'carrega' ? 0 : g.f !== 'vale' || !g.dur ? 1 : 1 - Math.min(1, r / g.dur); }
-  function valor() { var p; if (S.jogo === 'pistas') return 4 - S.g.n; if (S.jogo !== 'foto') return 1; p = passou(); return S.g.rev ? S.g.pv : p < 1 / 3 ? 3 : p < 2 / 3 ? 2 : 1; }
+  function valor() { var p; if (S.jogo === 'pistas') return 4 - S.g.n; if (S.jogo !== 'foto') return 1; p = passou(); return S.g.rev ? S.g.pv : p * tempo() < 25 ? 3 : p * tempo() < 45 ? 2 : 1; }
   function palavra() { var c = carta(); S.g.pal = c.p; S.g.tipo = c.t; }
   // Um tema só volta depois de todos os outros, e sempre com uma letra que ainda não saiu com ele.
   function sortearTema() {
@@ -214,7 +214,7 @@ function Jogo(S, som, temCel) {
     while (l.length && g.ex.length < 10) g.ex.push(l.splice(Math.floor(Math.random() * l.length), 1)[0]);
   }
   function ponto(t, v) {
-    var g = S.g, ex = S.jogo === 'letra' && t < 0 && g.f !== 'acabou'; g.ganhou = t; g.verEx = ex; g.vale = v; if (t >= 0) g.pts[t] += v;
+    var g = S.g, ex = S.jogo === 'letra' && t < 0 && g.f !== 'acabou'; g.ganhou = t; g.verEx = ex; g.vale = v; if (t >= 0) { g.pts[t] += v; if (S.jogo === 'mimica') g.pts[g.time] += v; } // na Mímica, quem atuou também ganha
     som(t >= 0 ? 'certo' : 'errado'); relogio('res', S.jogo !== 'letra' ? 0 : ex ? 12 : 5);
   }
   // Exemplos: quando o tempo acaba, ou quando ninguém acerta antes disso.
@@ -226,14 +226,17 @@ function Jogo(S, som, temCel) {
     var g = S.g, j = S.jogo, l = [];
     function b(a, t, cls, v) { l.push({ a: a, t: t, c: cls || '', v: v === undefined ? '' : String(v) }); }
     function pausa() { if (g.par) b('continuar', 'Continuar', 'pausa'); else if (g.fim) b('pausar', 'Pausar', 'pausa'); }
-    function timesB() { for (var i = 0; i < S.times; i++) b('ponto', TIMES[i], 't' + i, i); }
+    function timesB() { for (var i = 0; i < S.nomes.length; i++) if (j !== 'mimica' || i !== g.time) b('ponto', S.nomes[i], 't' + i, i); }
     if (S.tela === 'inicio') ORDEM.forEach(function (k) { b('jogo', JOGOS[k].nome, 'j-' + k, k); });
     else if (S.tela === 'ajuste') {
       Object.keys(NIVEIS).forEach(function (n) { b('nivel', NIVEIS[n].nome, 'nivel' + (n === S.nivel ? ' sel' : ''), n); });
-      b('dur', DURACAO.nomes[S.dur] + ': ' + DURACAO[j][S.dur] + (POR_TIME[j] ? ' por time' : ' rodadas'), 'leve'); b('times', 'Times: ' + S.times, 'leve');
+      b('dur', DURACAO.nomes[S.dur] + ': ' + DURACAO[j][S.dur] + (POR_TIME[j] ? ' por pessoa' : ' rodadas'), 'leve'); b('nomes', S.nomes.length < 2 ? 'Adicionar participantes' : 'Participantes: ' + S.nomes.length, S.nomes.length < 2 ? 'forte' : 'leve');
       b('mus', S.mus === false ? 'Música: não' : 'Música: sim', 'leve');
-      if (!falta()) b('comecar', 'Começar', 'forte');
+      if (!falta() && S.nomes.length > 1) b('comecar', 'Começar', 'forte');
       b('voltar', 'Outro jogo', 'leve');
+    } else if (S.tela === 'nomes') {
+      S.nomes.forEach(function (x, i) { b('tirar', 'Tirar ' + x, 'tira', i); });
+      b('pronto', S.nomes.length < 2 ? 'Voltar' : 'Pronto', 'forte');
     } else if (S.tela === 'fim') { if (!falta()) b('comecar', 'Jogar de novo', 'forte'); b('ajuste', 'Mudar nível', 'leve'); b('inicio', 'Outro jogo', 'leve'); }
     else {
       if (g.f === 'res') {
@@ -246,7 +249,7 @@ function Jogo(S, som, temCel) {
         if (!g.rev) b('revelar', 'Revelar na TV', 'claro');
       } else if (j === 'mimica') {
         if (g.f === 'chama') { b('atuar', 'Começar o tempo', 'forte'); b('trocar', 'Trocar palavra', 'leve'); }
-        else { pausa(); b('ponto', 'Acertou!', 'forte', g.time); b('ponto', 'Não acertou', 'claro', -1); if (g.f === 'acabou' && !g.rev) b('revelar', 'Mostrar a palavra na TV', 'claro'); }
+        else { pausa(); timesB(); b('ponto', 'Ninguém acertou', 'claro', -1); if (g.f === 'acabou' && !g.rev) b('revelar', 'Mostrar a palavra na TV', 'claro'); }
       } else if (GRITA[j]) {
         if (g.f === 'decora') b('sumir', 'Já decorei', 'forte');
         else if (g.f !== 'carrega') {
@@ -260,17 +263,25 @@ function Jogo(S, som, temCel) {
     return l;
   }
 
+  function adicionar(v) { // o nome vem do teclado da TV ou do celular
+    v = v.replace(/[<>&"]/g, '').replace(/\s+/g, ' ').replace(/^ | $/g, '').slice(0, 12).replace(/ $/, '');
+    if ((S.tela !== 'nomes' && S.tela !== 'ajuste') || !v || S.nomes.length >= MAXIMO || S.nomes.some(function (x) { return x.toLowerCase() === v.toLowerCase(); })) return false;
+    S.nomes.push(v.charAt(0).toUpperCase() + v.slice(1)); return true;
+  }
   function agir(a, v) {
     v = v === undefined || v === null ? '' : String(v);
     if (a === 'atras') { // tecla Voltar do controle
       if (S.tela === 'inicio') return false;
       a = S.tela === 'ajuste' ? 'inicio' : 'ajuste';
-    } else if (!acoes().some(function (x) { return x.a === a && x.v === v; })) return false;
+    } else if (a === 'add') return adicionar(v);
+    else if (!acoes().some(function (x) { return x.a === a && x.v === v; })) return false;
     var g = S.g;
     if (a === 'jogo') { S.jogo = v; S.tela = 'ajuste'; }
     else if (a === 'nivel') S.nivel = v;
     else if (a === 'dur') S.dur = (S.dur + 1) % 3;
-    else if (a === 'times') S.times = S.times === 4 ? 2 : S.times + 1;
+    else if (a === 'nomes') S.tela = 'nomes';
+    else if (a === 'tirar') S.nomes.splice(+v, 1);
+    else if (a === 'pronto') S.tela = 'ajuste';
     else if (a === 'comecar') comecar();
     else if (a === 'voltar' || a === 'inicio') { S.tela = 'inicio'; S.g = null; }
     else if (a === 'ajuste') { S.tela = 'ajuste'; S.g = null; }

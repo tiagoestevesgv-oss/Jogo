@@ -28,9 +28,13 @@ function abrirControle(cod) {
     var h;
     if (V.ocupado) h = '<main class="entrada"><h1>Já existe um apresentador</h1><p>Só um celular por vez vê as respostas.</p><button data-a="assumir" class="forte">Assumir no lugar dele</button></main>';
     else h = '<main>' + (Date.now() - em > 11000 ? '<p class="caiu">Sem contato com a TV, tentando de novo…</p>' : '') + (V.resta ? '<p class="conta"><b id="seg"></b>' + (V.par ? ' pausado' : ' segundos') + '</p>' : '') + '<h1>' + esc(V.t) + '</h1>' + (V.dica ? '<p class="dica">' + esc(V.dica) + '</p>' : '') +
-      (V.seg ? '<button class="segura" data-ver="1"><small>Toque para ver a palavra</small><b>' + esc(V.seg) + '</b></button>' : '') +
+      (V.nomes ? '<form class="add">' + (V.nomes.length ? '<p>' + V.nomes.map(function (x, i) { return '<span class="t' + i + '">' + esc(x) + '</span>'; }).join(' ') + '</p>' : '') + (V.nomes.length < V.max ? '<label for="nome">Nome do participante</label><input id="nome" maxlength="12" autocomplete="off" spellcheck="false"><p class="erro" role="alert"></p><button class="claro">Adicionar</button>' : '<p>Já são ' + V.max + ', o máximo.</p>') + '</form>' : '') +
+      (V.seg ? '<button class="segura" data-ver="1"><small>Toque para ver a resposta</small><b>' + esc(V.seg) + '</b></button>' : '') +
       '<div class="botoes">' + V.b.map(function (x) { return '<button data-a="' + esc(x.a) + '" data-v="' + esc(x.v) + '" class="' + esc(x.c) + '">' + esc(x.t) + (x.a === 'ponto' && /^t\d/.test(x.c) ? ' acertou' : '') + '</button>'; }).join('') + '</div></main>';
-    if (h !== ultimo) { ultimo = h; app.innerHTML = h; if (JOGOS.hasOwnProperty(V.jogo)) document.body.className = 'j-' + V.jogo; }
+    if (h !== ultimo) {
+      var c = document.getElementById('nome'), txt = c ? c.value : '', nele = c && document.activeElement === c;
+      ultimo = h; app.innerHTML = h; c = document.getElementById('nome'); if (c) { c.value = txt; if (nele) c.focus(); }
+      if (JOGOS.hasOwnProperty(V.jogo)) document.body.className = 'j-' + V.jogo; }
     contar();
   }
   function contar() { var e = document.getElementById('seg'); if (e && V && V.resta) e.textContent = Math.ceil(Math.max(0, V.resta - (V.par ? 0 : Date.now() - em)) / 1000); }
@@ -39,7 +43,14 @@ function abrirControle(cod) {
     seq = Math.max(seq + 1, Date.now()); pend = { id: id, s: seq, a: a, v: v, tela: V.tela, em: Date.now() };
     rede.enviar(Sala.tv(cod), pend); if (navigator.vibrate) navigator.vibrate(30);
   }
-  app.addEventListener('submit', function (e) { e.preventDefault(); var c = document.getElementById('cod').value.trim().toUpperCase(); if (!Sala.valida(c)) { app.querySelector('.erro').textContent = 'O código tem 5 letras, sem I nem O.'; return; } cod = c; ligar(); });
+  function somar() {
+    var c = document.getElementById('nome'), v = c.value.replace(/\s+/g, ' ').replace(/^ | $/g, ''), er = app.querySelector('.erro');
+    if (pend) return;
+    if (!v) { er.textContent = 'Escreva um nome primeiro.'; return; }
+    if (V.nomes.some(function (x) { return x.toLowerCase() === v.toLowerCase(); })) { er.textContent = 'Esse nome já está na lista.'; return; }
+    c.value = ''; er.textContent = ''; agir('add', v);
+  }
+  app.addEventListener('submit', function (e) { e.preventDefault(); if (e.target.className === 'add') return somar(); var c = document.getElementById('cod').value.trim().toUpperCase(); if (!Sala.valida(c)) { app.querySelector('.erro').textContent = 'O código tem 5 letras, sem I nem O.'; return; } cod = c; ligar(); });
   app.addEventListener('click', function (e) {
     var A = window.AudioContext || window.webkitAudioContext;
     if (A) { if (!ctx) ctx = new A(); if (ctx.state === 'suspended') ctx.resume(); }
