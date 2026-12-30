@@ -20,16 +20,15 @@ var TEMPO = { letra: { f: 25, m: 15, d: 12 }, pistas: { f: 30, m: 30, d: 30 }, m
 // Fatos que também viram carta do 3 Pistas: modelo do fato -> [tipo, dica, qual parte é a resposta (0 assunto, 1 resposta)]
 var CARTAS = {
   'A capital $ é #': ['Sou uma capital', 'Sou a capital $', 1],
-  'O autor ou a autora de “$” é #': ['Sou um livro ou uma peça', 'Quem me escreveu foi #', 0],
-  'O diretor de “$” é #': ['Sou um filme', 'Quem me dirigiu foi #', 0],
-  'Quem compôs “$” foi #': ['Sou uma música ou uma ópera', 'Quem me compôs foi #', 0],
+  'O autor ou a autora de “$” é #': ['Sou um livro ou uma peça', 'Sou obra de #', 0],
+  'O diretor de “$” é #': ['Sou um filme', 'Fui dirigido por #', 0],
+  'Quem compôs “$” foi #': ['Sou uma música ou uma ópera', 'Sou obra de #', 0],
   'O símbolo químico $ é #': ['Sou um elemento químico', 'Meu símbolo é #', 0],
-  'O país que tem $ é #': ['Sou um lugar famoso', 'O país onde fico é #', 0],
+  'O país que tem $ é #': ['Sou um lugar famoso', 'Fico em #', 0],
   'O medo $ se chama #': ['Sou um medo', 'Sou o medo $', 1],
   'O médico que cuida $ é o #': ['Sou um médico', 'Cuido $', 1],
   'Na mitologia grega, $ é #': ['Sou da mitologia grega', 'Sou #', 0],
   'A palavra “$” quer dizer #': ['Sou uma palavra difícil', 'Quero dizer: #', 0],
-  'Em inglês, $ se diz “#”': ['Sou uma palavra do dia a dia', 'Em inglês, sou “#”', 0],
   'O filhote $ se chama #': ['Sou um filhote', 'Sou o filhote $', 1],
   'Um grupo de $ se chama #': ['Sou um grupo', 'Sou um grupo de $', 1],
   'A moeda $ é #': ['Sou uma moeda', 'Sou o dinheiro $', 1],
@@ -75,12 +74,16 @@ var CARTAS = {
         if (novo('v', g[0] + x[0])) P.verdade[n].push({ m: g[0], x: x, l: l });
         if (!c) return;
         var r = x[c[2]].replace(/^(o|a|os|as|do|da|de) /, '');
-        var dica = preenche(c[1], x);
+        var dica = preenche(c[1], x).replace(/em o(s?) /, 'no$1 ').replace('em a ', 'na ');
+        if (/ (cáfila|camelos)/.test(x.join(' ')) || r === 'trás') return; // difícil ou esquisito demais
         if (r.split(' ').some(function (w) { return w.length > 4 && dica.indexOf(w) >= 0; })) return; // entregaria a resposta
         pista(c[0], dica, r.charAt(0).toUpperCase() + r.slice(1));
       });
     });
-    M.concat(MAIS_MIMICA[n].split('|'), X.mimica.split('|')).forEach(function (x) { if (novo('m', x)) P.mimica[n].push(x); });
+    var fora = {};
+    FORA[n].split('|').forEach(function (x) { fora[x.toLowerCase()] = true; });
+    P.mimica[n] = P.mimica[n].filter(function (x) { return !fora[x.toLowerCase()]; });
+    M.concat(MAIS_MIMICA[n].split('|'), X.mimica.split('|'), CENAS[n].split('|')).forEach(function (x) { if (!fora[x.toLowerCase()] && novo('m', x)) P.mimica[n].push(x); });
     MAIS_LETRA[n].split('|').forEach(function (x) { x = x.split(':'); tema(x[0], x[1]); });
     MAIS_TEMAS[n].forEach(function (g) { g[1].split('|').forEach(function (x) { tema(x, g[0]); }); });
     X.temas.concat(TEMAS[n]).forEach(function (g) {
