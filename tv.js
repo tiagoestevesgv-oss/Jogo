@@ -62,7 +62,7 @@ function abrirTV() {
     if (S.tela !== 'jogo' || !g || !g.im) { pedida = ''; return; }
     var k = g.rod + g.im; if (k === pedida) return;
     pedida = k; img = null;
-    baixar(S.jogo === 'foto' ? [g.im] : g.fs, S.jogo === 'foto' ? 960 : 250, function (ok, l) {
+    baixar(S.jogo === 'sumiu' ? g.fs : [g.im], S.jogo === 'foto' ? 960 : S.jogo === 'geo' ? 500 : 250, function (ok, l) {
       if (pedida !== k) return;
       if (ok) { falhas = 0; img = l[0]; desenhar(true); if (P.pronta(true)) mudou(); }
       else { falhas++; setTimeout(function () { if (pedida === k) { pedida = ''; if (P.pronta(false)) mudou(); else buscar(); } }, falhas > 3 ? 4000 : 300); if (falhas > 3) mudou(); }
@@ -126,6 +126,7 @@ function abrirTV() {
       else if (j === 'pistas') m.t = g.f === 'acabou' ? 'Alguém acertou?' : 'Pista ' + g.n + ': ' + g.p[g.n - 1];
       else if (j === 'letra') m.t = (g.f === 'acabou' ? 'Tempo esgotado: ' : '') + g.tema + ', com a letra ' + g.letra;
       else if (j === 'quiz') m.t = S.nomes[g.vez] + ': ' + g.q;
+      else if (j === 'geo') m.t = g.f === 'carrega' ? 'Buscando a bandeira…' : S.nomes[g.time] + ': ' + g.q;
       else if (GRITA[j]) m.t = g.f === 'carrega' ? 'Buscando a foto…' : g.f === 'decora' ? 'Decorem as fotos (você já pode ver qual vai sumir)' : g.f === 'acabou' ? 'Alguém acertou?' : JOGOS[j].nome;
       else m.t = g.q;
       if (j === 'mimica' || j === 'pistas' || (GRITA[j] && g.f !== 'carrega')) m.seg = g.pal;
@@ -134,7 +135,7 @@ function abrirTV() {
     }
     rede.enviar(Sala.cel(S.cod, S.apr), m);
   }
-  function resultado() { var g = S.g; return g.ganhou >= 0 ? (g.vale === 1 ? '1 ponto' : g.vale + ' pontos') + ' para ' + S.nomes[g.ganhou] + (S.jogo === 'mimica' ? ' e ' + S.nomes[g.time] : '') + '!' : S.jogo === 'quiz' ? 'Ninguém acertou!' : S.jogo === 'verdade' ? S.nomes[g.time] + ' errou!' : 'Ninguém pontuou'; }
+  function resultado() { var g = S.g; return g.ganhou >= 0 ? (g.vale === 1 ? '1 ponto' : g.vale + ' pontos') + ' para ' + S.nomes[g.ganhou] + (S.jogo === 'mimica' ? ' e ' + S.nomes[g.time] : '') + '!' : S.jogo === 'geo' ? 'Não foi dessa vez!' : S.jogo === 'quiz' ? 'Ninguém acertou!' : S.jogo === 'verdade' ? S.nomes[g.time] + ' errou!' : 'Ninguém pontuou'; }
   function mudou() { guardar(); pintar(); espalhar(); }
   function agir(a, v) { ligarSom(); if (P.agir(a, v)) mudou(); }
   setInterval(function () {
@@ -208,7 +209,7 @@ function abrirTV() {
       return fim || c || temCel() ? '<div class="op o' + i + ' ' + c + '">' + d + '</div>' : bt({ a: 'resp', v: String(i), c: 'op o' + i }, d);
     }).join('') + '</div>';
   }
-  function foto(u) { return '<i style="background-image:url(&quot;' + endFoto(u, 250).replace(/'/g, '%27').replace(/\(/g, '%28').replace(/\)/g, '%29') + '&quot;)"></i>'; }
+  function foto(u, t) { return '<i style="background-image:url(&quot;' + endFoto(u, t || 250).replace(/'/g, '%27').replace(/\(/g, '%28').replace(/\)/g, '%29') + '&quot;)"></i>'; }
   function partida() {
     var g = S.g, j = S.jogo, m = '', nota = '', pausa = acs.filter(function (x) { return x.c === 'pausa'; }), manda = temCel();
     var rel = g.f === 'acabou' ? '<p class="sub esgotado">' + (j === 'pistas' && g.rev ? 'Quem acertou?' : 'Tempo esgotado!') + '</p>' :
@@ -222,6 +223,12 @@ function abrirTV() {
       else if (j === 'foto') m = '<div class="foto"><div class="tela"><canvas id="foto" width="8" height="5"></canvas></div><div class="ao">' + (visto ? '<p class="nome' + (g.pal.length > 14 ? ' longo' : '') + '">' + esc(g.pal) + '</p>' : g.f === 'vale' ? '<h2>O que é?</h2>' + (S.nivel === 'f' ? '<p class="sub">Dica: ' + esc(g.tipo.toLowerCase()) + '</p>' : '') + '<p class="vale" id="vale"></p>' : '') + (lado || rel) + (visto ? '<small' + (g.im && g.im.slice(0, 2) === 'd:' ? ' hidden' : '') + '>Foto: Wikimedia Commons. Autores em creditos.html</small>' : '') + '</div></div>';
       else m = visto ? '<div class="foto"><div class="tela">' + foto(g.im) + '</div><div class="ao"><p class="sub">Sumiu:</p><p class="nome' + (g.pal.length > 14 ? ' longo' : '') + '">' + esc(g.pal) + '</p>' + lado + '<small' + (g.im && g.im.slice(0, 2) === 'd:' ? ' hidden' : '') + '>Foto: Wikimedia Commons. Autores em creditos.html</small></div></div>' :
         g.f === 'carrega' ? '<div class="meio">' + lado + '</div>' : '<h2 class="ordem">' + (g.f === 'decora' ? 'Decorem ' + GRUPOS[g.gr][1] + '!' : GRUPOS[g.gr][2] + ' sumiu?') + '</h2><div class="grade g' + g.fs.length + '">' + g.fs.map(function (u) { return '<div>' + (g.f !== 'decora' && u === g.im ? '' : foto(u) + '<b' + (g.nm[u].length > 15 ? ' class="mini"' : '') + '>' + esc(g.nm[u]) + '</b>') + '</div>'; }).filter(function (x) { return x !== '<div></div>'; }).join('') + '</div>' + (lado || rel);
+    } else if (j === 'geo') {
+      if (g.f === 'carrega') m = '<div class="meio"><p class="sub">' + (falhas > 3 ? 'Não consegui buscar a bandeira. Confira a internet da TV. Tentando de novo…' : 'Buscando a bandeira…') + '</p></div>';
+      else {
+        var soma = g.fez.reduce(function (a, b) { return a + b; }, 0);
+        m = '<ol class="trilha">' + ['Continente', 'País', 'Capital', 'Curiosidade'].map(function (x, i) { var f = g.fez[i]; return '<li class="' + (f === undefined ? (i === g.n - 1 ? 'agora' : '') : f ? 'fez' : 'nao') + '">' + x + ' <b>' + (f === undefined ? i + 1 : f ? '+' + f : '0') + '</b></li>'; }).join('') + '</ol><div class="mundo"><div class="pano">' + foto(g.im, 500) + '</div><div><p class="sub">' + (g.f === 'res' ? '<b class="vale">' + esc(resultado()) + '</b>' : esc(S.nomes[g.time]) + ', é com você!') + '</p><h1 class="frase' + (g.q.length > 48 ? ' miuda' : '') + '">' + esc(g.q) + '</h1></div></div>' + alternativas(g.f === 'res') + (g.f === 'res' ? '<p class="sub curio">' + esc((g.k ? g.k + ' ' : '') + (g.n === 4 ? S.nomes[g.time] + ' fez ' + soma + ' de 10 pontos com esta bandeira.' : '')) + '</p>' : rel);
+      }
     } else if (j === 'quiz') {
       m = '<p class="sub">' + (g.f === 'res' ? '<b class="vale">' + esc(resultado()) + '</b>' : '<b class="vale">' + (g.n === 1 ? 'Vale 2 pontos' : 'Vale 1 ponto') + '</b> ' + (g.n === 1 ? esc(S.nomes[g.vez]) + ', é com você!' : esc(S.nomes[g.vez]) + ', roube a pergunta!')) + '</p><h1 class="frase' + (g.q.length > 75 ? ' miuda' : '') + '">' + esc(g.q) + '</h1>' + alternativas(g.f === 'res') + (g.f === 'res' ? '<p class="sub curio">' + esc(g.k || '') + '</p>' : rel);
     } else if (g.f === 'res') {

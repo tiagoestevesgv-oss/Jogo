@@ -1,9 +1,11 @@
 // Regras. A tela da TV é a dona do estado (S), que é JSON puro: dá para recarregar no meio do jogo.
 // Ninguém se cadastra: quem está com o controle (ou o celular do apresentador) marca os pontos.
-var ORDEM = ['quiz', 'foto', 'pistas', 'mimica', 'verdade', 'letra', 'sumiu', 'maluca'];
+var ORDEM = ['quiz', 'geo', 'foto', 'pistas', 'mimica', 'verdade', 'letra', 'sumiu', 'maluca'];
 var JOGOS = {
   quiz: { nome: 'Quiz', curto: 'Perguntas com alternativas. Uma delas é bem maluca!',
     como: ['Cada pergunta é para um participante. Leia bem alto.', 'Ele escolhe uma das alternativas. Acertou, 2 pontos.', 'Errou ou o tempo acabou? O próximo tenta roubar a pergunta por 1 ponto.'] },
+  geo: { nome: 'Volta ao Mundo', curto: 'De que país é essa bandeira? Descubra o continente, o país e a capital.',
+    como: ['Cada bandeira é de um participante. São 4 perguntas, com 30 segundos cada.', 'Continente vale 1 ponto, país vale 2, capital vale 3 e a curiosidade vale 4.', 'Errou uma? Continue: as outras perguntas ainda valem pontos.'] },
   pistas: { nome: '3 Pistas', cel: true, curto: 'Descubra o que é. Quanto menos pistas, mais pontos.',
     como: ['A TV mostra uma pista de cada vez, da mais difícil para a mais fácil.', 'Quem souber grita. O apresentador confere a resposta escondida no celular dele.', 'Acertou na 1ª pista vale 3 pontos, na 2ª vale 2 e na 3ª vale 1. Errou? O jogo continua.'] },
   mimica: { nome: 'Mímica', cel: true, curto: 'Uma pessoa atua em silêncio e os outros adivinham.',
@@ -21,12 +23,12 @@ var JOGOS = {
 };
 var NIVEIS = { f: { nome: 'Fácil' }, m: { nome: 'Médio' }, d: { nome: 'Difícil' } };
 var MAXIMO = 8; // participantes
-var DURACAO = { nomes: ['Curta', 'Normal', 'Longa'], letra: [8, 12, 20], quiz: [3, 5, 8], foto: [5, 10, 15], sumiu: [5, 10, 15], maluca: [8, 12, 20], pistas: [6, 10, 15], mimica: [2, 3, 5], verdade: [2, 3, 5] };
-var POR_TIME = { quiz: 1, mimica: 1, verdade: 1 }; // nestes, a duração conta as vezes de cada participante
+var DURACAO = { nomes: ['Curta', 'Normal', 'Longa'], letra: [8, 12, 20], quiz: [3, 5, 8], geo: [1, 2, 4], foto: [5, 10, 15], sumiu: [5, 10, 15], maluca: [8, 12, 20], pistas: [6, 10, 15], mimica: [2, 3, 5], verdade: [2, 3, 5] };
+var POR_TIME = { quiz: 1, geo: 1, mimica: 1, verdade: 1 }; // nestes, a duração conta as vezes de cada participante
 var GRITA = { foto: 1, sumiu: 1, maluca: 1 }; // a TV guarda a resposta: Ver resposta e depois o ponto
 var ROUBO = 20, OPCOES = { f: 3, m: 4, d: 4 }; // Quiz: segundos para quem tenta roubar e número de alternativas
 var DECORAR = 12, QUANTAS = { f: 6, m: 8, d: 12 }; // O que Sumiu?: segundos para decorar e número de fotos
-var TEMPO = { quiz: { f: 35, m: 35, d: 35 }, foto: { f: 60, m: 60, d: 60 }, sumiu: { f: 35, m: 35, d: 35 }, maluca: { f: 45, m: 45, d: 45 }, letra: { f: 35, m: 35, d: 35 }, pistas: { f: 35, m: 35, d: 35 }, mimica: { f: 45, m: 45, d: 45 }, verdade: { f: 35, m: 35, d: 35 } }; // segundos
+var TEMPO = { geo: { f: 30, m: 30, d: 30 }, quiz: { f: 35, m: 35, d: 35 }, foto: { f: 60, m: 60, d: 60 }, sumiu: { f: 35, m: 35, d: 35 }, maluca: { f: 45, m: 45, d: 45 }, letra: { f: 35, m: 35, d: 35 }, pistas: { f: 35, m: 35, d: 35 }, mimica: { f: 45, m: 45, d: 45 }, verdade: { f: 35, m: 35, d: 35 } }; // segundos
 
 // Fatos que também viram carta do 3 Pistas: modelo do fato -> [tipo, dica, qual parte é a resposta (0 assunto, 1 resposta)]
 var CARTAS = {
@@ -266,6 +268,7 @@ function Jogo(S, som, temCel) {
     g.rod++; g.ganhou = -1; g.vale = 0; g.ex = []; g.rev = false; g.time = (g.rod - 1) % S.nomes.length;
     if (S.jogo === 'mimica') { palavra(); relogio('chama', 0); }
     if (S.jogo === 'quiz') { c = carta(); g.k = c.k; c = perguntar(c, S.nivel); g.q = c.q; g.op = c.op; g.ok = c.ok; g.fora = []; g.n = 1; g.vez = g.time; relogio('vale', tempo()); }
+    if (S.jogo === 'geo') { bandeira(); return; }
     if (S.jogo === 'verdade') { c = frase(carta()); g.q = c.q; g.v = c.v; g.e = c.e; relogio('vale', tempo()); }
     if (S.jogo === 'pistas') { c = carta(); g.pal = c.r; g.p = c.p; g.n = 1; relogio('vale', tempo()); }
     if (S.jogo === 'letra') { sortearTema(); relogio('vale', tempo()); }
@@ -290,8 +293,30 @@ function Jogo(S, som, temCel) {
     }
     relogio('carrega', 0);
   }
+  // Volta ao Mundo: um país só volta depois de todos os outros do nível, e sempre com outra curiosidade.
+  function bandeira() {
+    var g = S.g, l = GEO.lista[S.nivel], k = 'geo' + S.nivel, u = S.usadas[k] || (S.usadas[k] = []), ja = {}, vezes = {}, livres = {}, menos = 1e9, op = [], i, p, c, mao;
+    for (i = 0; i < u.length; i++) { ja[u[i]] = 1; p = l[u[i]].p; vezes[p] = (vezes[p] || 0) + 1; }
+    for (i = 0; i < l.length; i++) if (!ja[i]) (livres[l[i].p] = livres[l[i].p] || []).push(i);
+    Object.keys(livres).forEach(function (x) { var n = vezes[x] || 0; if (n < menos) { menos = n; op = []; } if (n === menos) op.push(x); });
+    if (!op.length) { u.length = 0; return bandeira(); }
+    if (op.length > 1) op = op.filter(function (x) { return +x !== g.pa; });
+    p = op[Math.floor(Math.random() * op.length)]; op = livres[p];
+    if (S.nivel === 'f') { c = op.filter(function (x) { return !/^(com|lug|cid)$/.test(l[x].t); }); if (c.length) op = c; } // no Fácil, nomes difíceis ficam por último
+    mao = op.filter(function (x) { return l[x].t === 'mao'; });
+    if (mao.length && Math.random() < .7) op = mao;
+    else { c = l[op[Math.floor(Math.random() * op.length)]].t; mao = {}; op.forEach(function (x) { mao[l[x].t] = 1; }); c = Object.keys(mao); c = c[Math.floor(Math.random() * c.length)]; op = op.filter(function (x) { return l[x].t === c; }); } // primeiro o assunto, depois a pergunta
+    i = op[Math.floor(Math.random() * op.length)]; u.push(i);
+    g.pa = +p; g.cu = i; g.im = GEO.paises[p].u; g.n = 0; g.fez = []; g.fora = []; relogio('carrega', 0);
+  }
+  function etapa(n) {
+    var g = S.g, x = n < 4 ? GEO.etapa(g.pa, n, S.nivel) : GEO.curiosidade(GEO.lista[S.nivel][g.cu], S.nivel);
+    g.n = n; g.q = x.q; g.op = x.op; g.ok = x.ok; g.k = x.k; g.fora = []; g.ganhou = -1; g.vale = 0; relogio('vale', tempo()); som(n === 1 ? 'inicio' : 'pista');
+  }
+  function proxima() { if (S.jogo === 'geo' && S.g.n < 4) etapa(S.g.n + 1); else rodada(); }
   function pronta(ok) {
     var g = S.g; if (!g || g.f !== 'carrega') return false;
+    if (S.jogo === 'geo') { if (ok) etapa(1); else bandeira(); return true; }
     if (!ok) novaGrita();
     else { if (S.jogo === 'foto') relogio('vale', tempo()); else relogio('decora', DECORAR); som('inicio'); }
     return true;
@@ -299,7 +324,7 @@ function Jogo(S, som, temCel) {
   function sumir() { S.g.fs = mistura(S.g.fs.slice()); relogio('vale', tempo()); som('revela'); }
   // Quanto do tempo já passou (0 a 1). Na Imagem Secreta, decide o quanto aparece e quantos pontos vale.
   function passou() { var g = S.g, r = g.par || (g.fim ? Math.max(0, g.fim - agora()) : 0); return g.f === 'carrega' ? 0 : g.f !== 'vale' || !g.dur ? 1 : 1 - Math.min(1, r / g.dur); }
-  function valor() { var p; if (S.jogo === 'pistas') return 4 - S.g.n; if (S.jogo === 'quiz') return 3 - S.g.n; if (S.jogo !== 'foto') return 1; p = passou(); return S.g.rev ? S.g.pv : p * tempo() < 25 ? 3 : p * tempo() < 45 ? 2 : 1; }
+  function valor() { var p; if (S.jogo === 'pistas') return 4 - S.g.n; if (S.jogo === 'quiz') return 3 - S.g.n; if (S.jogo === 'geo') return S.g.n; if (S.jogo !== 'foto') return 1; p = passou(); return S.g.rev ? S.g.pv : p * tempo() < 25 ? 3 : p * tempo() < 45 ? 2 : 1; }
   function palavra() { var c = carta(); S.g.pal = c.p; S.g.tipo = c.t; }
   // Um tema só volta depois de todos os outros, e sempre com uma letra que ainda não saiu com ele.
   function sortearTema() {
@@ -326,6 +351,7 @@ function Jogo(S, som, temCel) {
   // Quiz: errou ou acabou o tempo na primeira vez, o próximo participante tenta por 1 ponto.
   function responder(i) {
     var g = S.g; if (i >= 0) g.fora.push(i);
+    if (S.jogo === 'geo') { if (i === g.ok) g.fora = []; g.fez.push(i === g.ok ? g.n : 0); ponto(i === g.ok ? g.time : -1, i === g.ok ? g.n : 0); if (g.n < 4) relogio('res', 5); return; } // segue sozinho para a próxima pergunta
     if (i === g.ok) { g.fora.pop(); ponto(g.vez, valor()); }
     else if (g.n === 1) { g.n = 2; g.vez = (g.vez + 1) % S.nomes.length; relogio('vale', ROUBO); som('errado'); }
     else ponto(-1, 0);
@@ -353,7 +379,7 @@ function Jogo(S, som, temCel) {
     } else if (S.tela === 'fim') { if (!falta()) b('comecar', 'Jogar de novo', 'forte'); b('ajuste', 'Mudar nível', 'leve'); b('inicio', 'Outro jogo', 'leve'); }
     else {
       if (g.f === 'res') {
-        b('seguir', 'Próxima', 'forte');
+        b('seguir', j !== 'geo' ? 'Próxima' : g.n < 4 ? 'Próxima pergunta' : g.rod < total() ? 'Próxima bandeira' : 'Ver o resultado', 'forte');
         if ((j === 'pistas' || j === 'mimica') && !g.rev) b('revelar', 'Revelar na TV', 'claro');
       } else if (j === 'pistas') {
         pausa();
@@ -369,7 +395,8 @@ function Jogo(S, som, temCel) {
           if (!g.rev) { pausa(); b('revelar', 'Ver resposta', 'forte'); }
           if (g.rev || temCel()) { timesB(); b('ponto', 'Ninguém acertou', 'claro', -1); } // com celular, o apresentador já sabe a resposta
         }
-      } else if (j === 'quiz') { g.op.forEach(function (x, i) { if (g.fora.indexOf(i) < 0) b('resp', 'ABCD'.charAt(i) + ') ' + x, 'op o' + i, i); }); pausa(); }
+      } else if (j === 'geo' && g.f === 'carrega') { /* esperando a bandeira */ }
+      else if (j === 'quiz' || j === 'geo') { g.op.forEach(function (x, i) { if (g.fora.indexOf(i) < 0) b('resp', 'ABCD'.charAt(i) + ') ' + x, 'op o' + i, i); }); pausa(); }
       else if (j === 'verdade') { pausa(); b('palpite', 'Verdade', 'sim', 1); b('palpite', 'Mentira', 'nao', 0); }
       else { pausa(); timesB(); b('ponto', 'Ninguém', 'claro', -1); b('trocar', 'Trocar', 'leve'); }
       b('ajuste', 'Encerrar', 'leve');
@@ -399,7 +426,7 @@ function Jogo(S, som, temCel) {
     else if (a === 'comecar') comecar();
     else if (a === 'voltar' || a === 'inicio') { S.tela = 'inicio'; S.g = null; }
     else if (a === 'ajuste') { S.tela = 'ajuste'; S.g = null; }
-    else if (a === 'seguir') rodada();
+    else if (a === 'seguir') proxima();
     else if (a === 'pausar') { g.par = Math.max(1, g.fim - agora()); g.fim = 0; som('pausa'); }
     else if (a === 'continuar') { g.fim = agora() + g.par; g.par = 0; som('volta'); }
     else if (a === 'trocar') { if (S.jogo === 'letra') { sortearTema(); relogio('vale', tempo()); } else palavra(); som('pista'); }
@@ -417,10 +444,10 @@ function Jogo(S, som, temCel) {
   function tique() {
     var g = S.g;
     if (S.tela !== 'jogo' || !g || !g.fim || agora() < g.fim) return false;
-    if (g.f === 'res') rodada();
+    if (g.f === 'res') proxima();
     else if (g.f === 'decora') sumir();
     else if (S.jogo === 'pistas' && g.n < 3) maisPista();
-    else if (S.jogo === 'quiz') responder(-1);
+    else if (S.jogo === 'quiz' || S.jogo === 'geo') responder(-1);
     else { relogio('acabou', 0); som('acabou'); } // quem conduz decide se valeu
     return true;
   }

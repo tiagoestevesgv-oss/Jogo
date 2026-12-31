@@ -1,0 +1,536 @@
+// Volta ao Mundo: a bandeira, o continente, o país, a capital e uma curiosidade. Gerado por geo/gera.js (não edite aqui).
+// PAISES: nome|preposição|continente|nível|capital|gentílico|línguas|moeda|site|vizinhos|gente (milhões)|tamanho (mil km²)|cidades|comidas|lugares|cores|desenho|bicho|bandeira
+var PAISES = ["Brasil|do|América|f|Brasília|brasileiro|português|Real|br|Argentina,Uruguai,Paraguai,Bolívia,Peru,Colômbia,Venezuela,Guiana,Suriname|213|8516|Salvador,Recife,Manaus|Feijoada,Pão de queijo,Brigadeiro|Cristo Redentor,Lençóis Maranhenses,Pão de Açúcar|verde,amarelo,azul,branco|Estrelas||0/05/Flag_of_Brazil.svg",
+"Argentina|da|América|f|Buenos Aires|argentino|espanhol|Peso|ar|Brasil,Uruguai,Paraguai,Bolívia,Chile|46|2780|Córdoba,Mendoza,Bariloche|Alfajor,Parrillada,Empanada de Salta|Farol do Fim do Mundo,Geleira Perito Moreno,Estádio La Bombonera|azul,branco,amarelo|Um sol||1/1a/Flag_of_Argentina.svg",
+"Uruguai|do|América|f|Montevidéu|uruguaio|espanhol|Peso|uy|Brasil,Argentina|3.4|176|Punta del Este,Salto,Colônia do Sacramento|Chivito,Torta frita,Chajá|Escultura da mão na areia,Estádio Centenário,Casapueblo|azul,branco,amarelo|Um sol||f/fe/Flag_of_Uruguay.svg",
+"Paraguai|do|América|f|Assunção|paraguaio|espanhol,guarani|Guarani|py|Brasil,Argentina,Bolívia|6.9|407|Ciudad del Este,Encarnación,Luque|Chipa,Tereré,Vori vori|Ruínas de Trinidad,Lago Ypacaraí,Salto Monday|vermelho,branco,azul|Uma estrela||2/27/Flag_of_Paraguay.svg",
+"Chile|do|América|f|Santiago|chileno|espanhol|Peso|cl|Argentina,Bolívia,Peru|19.7|756|Concepción,Antofagasta,Viña del Mar|Pastel de choclo,Completo,Curanto|Deserto do Atacama,Ilha de Páscoa,Torres del Paine|vermelho,branco,azul|Uma estrela||7/78/Flag_of_Chile.svg",
+"Bolívia|da|América|f|La Paz ou Sucre|boliviano|espanhol,quéchua,aimará|Boliviano|bo|Brasil,Argentina,Paraguai,Chile,Peru|12.2|1099|Santa Cruz de la Sierra,Cochabamba,Potosí|Salteña,Silpancho,Pique macho|Salar de Uyuni,Tiwanaku,Vale da Lua|vermelho,amarelo,verde|||4/48/Flag_of_Bolivia.svg",
+"Peru|do|América|f|Lima|peruano|espanhol,quéchua,aimará|Sol|pe|Brasil,Bolívia,Chile,Equador,Colômbia|34|1285|Cusco,Arequipa,Trujillo|Ceviche,Lomo saltado,Causa|Machu Picchu,Linhas de Nazca,Montanha das Sete Cores|vermelho,branco|||c/cf/Flag_of_Peru.svg",
+"Colômbia|da|América|f|Bogotá|colombiano|espanhol|Peso|co|Brasil,Venezuela,Peru,Equador,Panamá|52|1142|Medellín,Cali,Cartagena|Bandeja paisa,Arepa de ovo,Ajiaco|Catedral de Sal,Caño Cristales,Pedra de Guatapé|amarelo,azul,vermelho|||2/21/Flag_of_Colombia.svg",
+"Venezuela|da|América|f|Caracas|venezuelano|espanhol|Bolívar|ve|Brasil,Colômbia,Guiana|28|916|Maracaibo,Valência,Barquisimeto|Pabellón criollo,Cachapa,Hallaca|Salto Ángel,Ilha Margarita,Monte Roraima|amarelo,azul,vermelho,branco|Estrelas||7/7b/Flag_of_Venezuela_(state).svg",
+"Equador|do|América|f|Quito|equatoriano|espanhol,quéchua|Dólar|ec|Colômbia,Peru|18|256|Guayaquil,Cuenca,Manta|Encebollado,Locro de papa,Bolón de verde|Ilhas Galápagos,Vulcão Cotopaxi,Baños|amarelo,azul,vermelho|Um condor||e/e8/Flag_of_Ecuador.svg",
+"México|do|América|f|Cidade do México|mexicano|espanhol|Peso|mx|Estados Unidos,Guatemala,Belize|130|1964|Cancún,Guadalajara,Tijuana|Taco,Guacamole,Burrito|Pirâmide de Chichén Itzá,Praias de Cancún,Teotihuacán|verde,branco,vermelho|Uma águia||f/fc/Flag_of_Mexico.svg",
+"Estados Unidos|dos|América|f|Washington|americano|inglês,espanhol|Dólar|us|México,Canadá|340|9834|Nova York,Los Angeles,Miami|Hambúrguer,Panqueca com xarope,Peru de Ação de Graças|Estátua da Liberdade,Grand Canyon,Ponte Golden Gate|vermelho,branco,azul|Estrelas||9/96/Flag_of_the_United_States_(DDD-F-416E_specifications).svg",
+"Canadá|do|América|f|Ottawa|canadense|inglês,francês|Dólar|ca|Estados Unidos|41|9985|Toronto,Vancouver,Montreal|Poutine,Xarope de bordo,Butter tart|Torre CN,Lago Louise,Castelo Frontenac|vermelho,branco|Uma folha|Castor|d/d9/Flag_of_Canada_(Pantone).svg",
+"Cuba|de|América|f|Havana|cubano|espanhol|Peso|cu||10|110|Santiago de Cuba,Varadero,Trinidad|Ropa vieja,Moros y cristianos,Tostones|Avenida Malecón,Praia de Varadero,Vale de Viñales|azul,branco,vermelho|Uma estrela||b/bd/Flag_of_Cuba.svg",
+"Jamaica|da|América|f|Kingston|jamaicano|inglês|Dólar|jm||2.8|11|Montego Bay,Ocho Rios,Negril|Frango jerk,Ackee com bacalhau,Patty de carne|Museu Bob Marley,Praia de Negril,Cachoeira do Rio Dunn|preto,verde,amarelo|||0/0a/Flag_of_Jamaica.svg",
+"Panamá|do|América|f|Cidade do Panamá|panamenho|espanhol|Balboa|pa|Colômbia,Costa Rica|4.5|75|Colón,David,Boquete|Sancocho,Carimañola,Patacones|Canal que liga dois oceanos,Ilhas San Blas,Bocas del Toro|vermelho,branco,azul|Estrelas||a/ab/Flag_of_Panama.svg",
+"Costa Rica|da|América|f|San José|costarriquenho|espanhol|Colón|cr|Panamá,Nicarágua|5.1|51|Limón,Alajuela,Liberia|Gallo pinto,Casado,Chifrijo|Vulcão Arenal,Praia Manuel Antonio,Floresta de Monteverde|vermelho,branco,azul|||f/f2/Flag_of_Costa_Rica.svg",
+"Portugal|de|Europa|f|Lisboa|português|português|Euro|pt|Espanha|10.6|92|Porto,Coimbra,Braga|Pastel de nata,Caldo verde,Bacalhau à Brás|Torre de Belém,Castelo da Pena,Praias do Algarve|verde,vermelho,amarelo|Um escudo||a/a8/Flag_of_Portugal_(official).svg",
+"Espanha|da|Europa|f|Madri|espanhol|espanhol,catalão|Euro|es|Portugal,França,Andorra,Marrocos|48|506|Barcelona,Sevilha,Bilbao|Paella,Gaspacho,Churros|Sagrada Família,Alhambra,Estádio Camp Nou|vermelho,amarelo|Um escudo||9/9a/Flag_of_Spain.svg",
+"França|da|Europa|f|Paris|francês|francês|Euro|fr|Espanha,Andorra,Mônaco,Itália,Suíça,Alemanha,Luxemburgo,Bélgica|68|551|Marselha,Lyon,Nice|Croissant,Crepe,Ratatouille|Torre Eiffel,Museu do Louvre,Palácio de Versalhes|azul,branco,vermelho||Galo|c/c3/Flag_of_France.svg",
+"Itália|da|Europa|f|Roma|italiano|italiano|Euro|it|França,Suíça,Áustria,Eslovênia,San Marino,Vaticano|59|301|Milão,Nápoles,Veneza|Pizza napolitana,Lasanha,Tiramisu|Coliseu,Torre de Pisa,Canais de Veneza|verde,branco,vermelho|||0/03/Flag_of_Italy.svg",
+"Alemanha|da|Europa|f|Berlim|alemão|alemão|Euro|de|França,Suíça,Áustria,Tchéquia,Polônia,Dinamarca,Países Baixos,Bélgica,Luxemburgo|84|357|Munique,Hamburgo,Frankfurt|Pretzel,Chucrute,Bolo Floresta Negra|Castelo Neuschwanstein,Portão de Brandemburgo,Porto de Hamburgo|preto,vermelho,amarelo|||b/ba/Flag_of_Germany.svg",
+"Reino Unido|do|Europa|f|Londres|britânico|inglês|Libra|uk|Irlanda|68|244|Liverpool,Manchester,Edimburgo|Peixe com batata frita,Scone,Torta de carne e rim|Big Ben,Stonehenge,Ponte da Torre|vermelho,branco,azul|Cruzes||8/83/Flag_of_the_United_Kingdom_(3-5).svg",
+"Suíça|da|Europa|f|Berna|suíço|alemão,francês,italiano|Franco|ch|França,Itália,Áustria,Alemanha,Liechtenstein|8.9|41|Zurique,Genebra,Basileia|Fondue de queijo,Raclette,Rösti|Montanha Matterhorn,Lago de Lucerna,Jungfraujoch|vermelho,branco|Uma cruz||0/08/Flag_of_Switzerland_(Pantone).svg",
+"Suécia|da|Europa|f|Estocolmo|sueco|sueco|Coroa|se|Noruega,Finlândia|10.6|450|Gotemburgo,Malmö,Uppsala|Almôndega com geleia,Kanelbulle,Arenque em conserva|Museu do navio Vasa,Hotel de Gelo,Museu do ABBA|azul,amarelo|Uma cruz||4/4c/Flag_of_Sweden.svg",
+"Noruega|da|Europa|f|Oslo|norueguês|norueguês|Coroa|no|Suécia,Finlândia,Rússia|5.6|385|Bergen,Tromsø,Trondheim|Brunost,Fårikål,Lutefisk|Fiorde Geiranger,Ilhas Lofoten,Pedra do Púlpito|vermelho,branco,azul|Uma cruz||d/d9/Flag_of_Norway.svg",
+"Dinamarca|da|Europa|f|Copenhague|dinamarquês|dinamarquês|Coroa|dk|Alemanha|6|43|Aarhus,Odense,Billund|Smørrebrød,Æbleskiver,Frikadeller|Estátua da Pequena Sereia,Parque Tivoli,Primeira Legoland|vermelho,branco|Uma cruz||9/9c/Flag_of_Denmark.svg",
+"Finlândia|da|Europa|f|Helsinque|finlandês|finlandês,sueco|Euro|fi|Suécia,Noruega,Rússia|5.6|338|Tampere,Turku,Rovaniemi|Karjalanpiirakka,Korvapuusti,Salmiakki|Vila do Papai Noel,Parque dos Mumins,Fortaleza Suomenlinna|branco,azul|Uma cruz||b/bc/Flag_of_Finland.svg",
+"Grécia|da|Europa|f|Atenas|grego|grego|Euro|gr|Albânia,Macedônia do Norte,Bulgária,Turquia|10.3|132|Tessalônica,Patras,Heraclião|Moussaka,Tzatziki,Souvlaki|Partenon,Ilha de Santorini,Monte Olimpo|azul,branco|Uma cruz||5/5c/Flag_of_Greece.svg",
+"Rússia|da|Europa|f|Moscou|russo|russo|Rublo|ru|Noruega,Finlândia,Estônia,Letônia,Lituânia,Polônia,Belarus,Ucrânia,Geórgia,Azerbaijão,Cazaquistão,China,Mongólia,Coreia do Norte|144|17098|São Petersburgo,Kazan,Vladivostok|Estrogonofe,Blini,Pelmeni|Praça Vermelha,Catedral de São Basílio,Lago Baikal|branco,azul,vermelho||Urso|f/f3/Flag_of_Russia.svg",
+"Ucrânia|da|Europa|f|Kiev|ucraniano|ucraniano,russo|Hryvnia|ua|Rússia,Belarus,Polônia,Eslováquia,Hungria,Romênia,Moldávia|38|604|Odessa,Lviv,Kharkiv|Borscht,Varenyky,Holubtsi|Catedral de Santa Sofia de Kiev,Túnel do Amor,Escadaria de Odessa|azul,amarelo|||4/49/Flag_of_Ukraine.svg",
+"Bélgica|da|Europa|f|Bruxelas|belga|holandês,francês,alemão|Euro|be|França,Luxemburgo,Alemanha,Países Baixos|11.8|31|Antuérpia,Bruges,Gante|Waffle,Mexilhão com fritas,Carbonade flamande|Atomium,Estátua do Manneken Pis,Canais de Bruges|preto,amarelo,vermelho|||6/65/Flag_of_Belgium.svg",
+"Países Baixos|dos|Europa|f|Amsterdã|holandês|holandês|Euro|nl|Bélgica,Alemanha|18|42|Roterdã,Haia,Utrecht|Stroopwafel,Bitterballen,Poffertjes|Casa de Anne Frank,Moinhos de Kinderdijk,Jardim de tulipas Keukenhof|vermelho,branco,azul|||2/20/Flag_of_the_Netherlands.svg",
+"Irlanda|da|Europa|f|Dublin|irlandês|inglês,irlandês|Euro|ie|Reino Unido|5.3|70|Cork,Galway,Limerick|Irish stew,Soda bread,Colcannon|Penhascos de Moher,Castelo Blarney,Biblioteca do Trinity College|verde,branco,laranja|||4/45/Flag_of_Ireland.svg",
+"Áustria|da|Europa|f|Viena|austríaco|alemão|Euro|at|Alemanha,Suíça,Liechtenstein,Itália,Eslovênia,Hungria,Eslováquia,Tchéquia|9.2|84|Salzburgo,Innsbruck,Graz|Wiener Schnitzel,Apfelstrudel,Torta Sacher|Palácio Schönbrunn,Casa de Mozart,Vila de Hallstatt|vermelho,branco|||4/41/Flag_of_Austria.svg",
+"Polônia|da|Europa|f|Varsóvia|polonês|polonês|Zloty|pl|Alemanha,Tchéquia,Eslováquia,Ucrânia,Belarus,Lituânia,Rússia|37|313|Cracóvia,Gdansk,Wroclaw|Pierogi,Bigos,Zurek|Castelo de Malbork,Mina de sal de Wieliczka,Castelo de Wawel|branco,vermelho|||1/12/Flag_of_Poland.svg",
+"Croácia|da|Europa|f|Zagreb|croata|croata|Euro|hr|Eslovênia,Hungria,Sérvia,Bósnia e Herzegovina,Montenegro|3.9|57|Dubrovnik,Split,Zadar|Peka,Risoto negro,Strukli|Muralhas de Dubrovnik,Lagos de Plitvice,Palácio de Diocleciano|vermelho,branco,azul|Um escudo||1/1b/Flag_of_Croatia.svg",
+"Islândia|da|Europa|f|Reykjavik|islandês|islandês|Coroa|is||0.4|103|Akureyri,Húsavík,Selfoss|Skyr,Hákarl,Kjötsúpa|Lagoa Azul de água quente,Cachoeira Gullfoss,Praia de areia preta de Reynisfjara|azul,branco,vermelho|Uma cruz||c/ce/Flag_of_Iceland.svg",
+"Turquia|da|Ásia|f|Ancara|turco|turco|Lira|tr|Grécia,Bulgária,Geórgia,Armênia,Irã,Iraque,Síria,Azerbaijão|85|784|Istambul,Esmirna,Antália|Döner kebab,Lahmacun,Menemen|Balões da Capadócia,Basílica de Santa Sofia,Mesquita Azul|vermelho,branco|Uma lua||b/b4/Flag_of_Turkey.svg",
+"Japão|do|Ásia|f|Tóquio|japonês|japonês|Iene|jp||124|378|Osaka,Quioto,Hiroshima|Sushi,Lámen,Mochi|Monte Fuji,Templo Dourado de Quioto,Cruzamento de Shibuya|branco,vermelho|Um círculo||9/9e/Flag_of_Japan.svg",
+"China|da|Ásia|f|Pequim|chinês|mandarim|Yuan|cn|Rússia,Mongólia,Coreia do Norte,Vietnã,Laos,Mianmar,Índia,Butão,Nepal,Paquistão,Afeganistão,Tajiquistão,Quirguistão,Cazaquistão|1410|9597|Xangai,Xian,Guangzhou|Pato laqueado,Rolinho primavera,Dim sum|Grande Muralha,Cidade Proibida,Exército de Terracota|vermelho,amarelo|Estrelas|Panda-gigante|f/fa/Flag_of_the_People's_Republic_of_China.svg",
+"Coreia do Sul|da|Ásia|f|Seul|sul-coreano|coreano|Won|kr|Coreia do Norte|52|100|Busan,Incheon,Daegu|Kimchi,Bibimbap,Tteokbokki|Palácio Gyeongbokgung,Ilha de Jeju,Bairro Gangnam|branco,vermelho,azul,preto|Um círculo||0/09/Flag_of_South_Korea.svg",
+"Índia|da|Ásia|f|Nova Délhi|indiano|hindi,inglês|Rúpia|in|China,Nepal,Butão,Bangladesh,Mianmar,Paquistão|1440|3287|Mumbai,Bangalore,Calcutá|Samosa,Naan,Frango tikka masala|Taj Mahal,Rio Ganges,Palácio dos Ventos|laranja,branco,verde|Uma roda|Tigre-de-bengala|4/41/Flag_of_India.svg",
+"Arábia Saudita|da|Ásia|f|Riad|saudita|árabe|Riyal|sa|Jordânia,Iraque,Kuwait,Catar,Emirados Árabes Unidos,Omã,Iêmen|33|2150|Meca,Medina,Jidá|Kabsa,Jareesh,Mandi|Grande Mesquita de Meca,Tumbas de Hegra,Torre do Relógio de Meca|verde,branco|Uma espada||0/0d/Flag_of_Saudi_Arabia.svg",
+"Tailândia|da|Ásia|f|Bangkok|tailandês|tailandês|Baht|th|Mianmar,Laos,Camboja,Malásia|66|513|Chiang Mai,Phuket,Pattaya|Pad thai,Tom yum,Arroz doce com manga|Ilhas Phi Phi,Templo do Buda de Esmeralda,Praia Maya Bay|vermelho,branco,azul||Elefante|a/a9/Flag_of_Thailand.svg",
+"Vietnã|do|Ásia|f|Hanói|vietnamita|vietnamita|Dong|vn|China,Laos,Camboja|100|331|Cidade de Ho Chi Minh,Da Nang,Hue|Pho,Banh mi,Nem ran|Baía de Ha Long,Ponte das Mãos Gigantes,Túneis de Cu Chi|vermelho,amarelo|Uma estrela||2/21/Flag_of_Vietnam.svg",
+"Indonésia|da|Ásia|f|Jacarta|indonésio|indonésio|Rupia|id|Malásia,Timor-Leste,Papua-Nova Guiné|280|1905|Surabaia,Bandung,Denpasar|Nasi goreng,Rendang,Satay|Praias de Bali,Templo Borobudur,Monte Bromo|vermelho,branco||Dragão-de-komodo|9/9f/Flag_of_Indonesia.svg",
+"Nepal|do|Ásia|f|Katmandu|nepalês|nepalês|Rupia|np|China,Índia|30|147|Pokhara,Lalitpur,Lumbini|Dal bhat,Momo,Sel roti|Subida ao Monte Everest,Estupa Boudhanath,Lago Phewa|vermelho,branco,azul|Um sol e uma lua||9/9b/Flag_of_Nepal.svg",
+"Austrália|da|Oceania|f|Camberra|australiano|inglês|Dólar|au||27|7692|Sydney,Melbourne,Perth|Vegemite,Lamington,Pavlova|Grande Barreira de Corais,Ópera de Sydney,Rocha Uluru|azul,branco,vermelho|Estrelas|Canguru|b/b9/Flag_of_Australia.svg",
+"Nova Zelândia|da|Oceania|f|Wellington|neozelandês|inglês,maori|Dólar|nz||5.3|268|Auckland,Christchurch,Queenstown|Hangi,Hokey pokey,Torta de carne com queijo|Vila dos Hobbits,Milford Sound,Gêiseres de Rotorua|azul,branco,vermelho|Estrelas|Kiwi|3/3e/Flag_of_New_Zealand.svg",
+"Fiji|de|Oceania|f|Suva|fijiano|inglês,fijiano,hindi|Dólar|fj||0.9|18|Nadi,Lautoka,Labasa|Kokoda,Lovo,Palusami|Ilhas Mamanuca,Ilhas Yasawa,Jardim do Gigante Adormecido|azul,branco,vermelho,amarelo|Um escudo||b/ba/Flag_of_Fiji.svg",
+"África do Sul|da|África|f|Pretória|sul-africano|zulu,xhosa,africâner,inglês|Rand|za|Namíbia,Botsuana,Zimbábue,Moçambique,Essuatíni,Lesoto|63|1221|Joanesburgo,Durban,Porto Elizabeth|Biltong,Bobotie,Bunny chow|Montanha da Mesa,Parque Kruger,Praia dos Pinguins|vermelho,verde,azul,amarelo,preto,branco|||a/af/Flag_of_South_Africa.svg",
+"Egito|do|África|f|Cairo|egípcio|árabe|Libra|eg|Líbia,Sudão|112|1002|Alexandria,Luxor,Assuã|Koshari,Ful medames,Molokhia|Pirâmides de Gizé,Esfinge,Vale dos Reis|vermelho,branco,preto|Uma águia||f/fe/Flag_of_Egypt.svg",
+"Angola|de|África|f|Luanda|angolano|português|Kwanza|ao|República Democrática do Congo,Congo,Zâmbia,Namíbia|36|1247|Benguela,Huambo,Lubango|Funje,Muamba de galinha,Calulu|Quedas de Kalandula,Fenda da Tundavala,Miradouro da Lua|vermelho,preto,amarelo|Uma estrela||9/9d/Flag_of_Angola.svg",
+"Moçambique|de|África|f|Maputo|moçambicano|português|Metical|mz|Tanzânia,Malaui,Zâmbia,Zimbábue,África do Sul,Essuatíni|34|802|Beira,Nampula,Pemba|Matapa,Xima,Galinha à zambeziana|Parque da Gorongosa,Arquipélago de Bazaruto,Praia do Tofo|verde,preto,amarelo,branco,vermelho|Um livro||d/d0/Flag_of_Mozambique.svg",
+"Marrocos|do|África|f|Rabat|marroquino|árabe,berbere|Dirham|ma|Argélia,Espanha|38|447|Marrakech,Casablanca,Fez|Cuscuz com legumes,Tajine,Harira|Cidade azul de Chefchaouen,Praça Jemaa el-Fna,Jardim Majorelle|vermelho,verde|Uma estrela||2/2c/Flag_of_Morocco.svg",
+"Cabo Verde|de|África|f|Praia|cabo-verdiano|português|Escudo|cv||0.5|4|Mindelo,Santa Maria,Assomada|Cachupa,Pastel com diabo dentro,Buzio|Vulcão do Fogo,Pico de Santo Antão,Salinas de Pedra de Lume|azul,branco,vermelho,amarelo|Estrelas||7/7a/Flag_of_Cape_Verde_(3-2).svg",
+"Nigéria|da|África|f|Abuja|nigeriano|inglês,hauçá,iorubá|Naira|ng|Benim,Níger,Chade,Camarões|225|924|Lagos,Kano,Ibadan|Jollof rice,Egusi,Suya|Rocha Zuma,Reserva de Yankari,Bosque de Osun-Osogbo|verde,branco|||7/79/Flag_of_Nigeria.svg",
+"Quênia|do|África|f|Nairóbi|queniano|suaíli,inglês|Xelim|ke|Etiópia,Somália,Tanzânia,Uganda,Sudão do Sul|55|580|Mombaça,Kisumu,Nakuru|Ugali,Nyama choma,Sukuma wiki|Reserva Masai Mara,Lago dos flamingos cor-de-rosa,Vale da Grande Fenda|preto,vermelho,verde,branco|Um escudo||4/49/Flag_of_Kenya.svg",
+"Madagascar|de|África|f|Antananarivo|malgaxe|malgaxe,francês|Ariary|mg||30|587|Toamasina,Antsirabe,Mahajanga|Romazava,Ravitoto,Koba|Avenida dos Baobás,Floresta de pedras Tsingy,Ilha Nosy Be|branco,vermelho,verde||Lêmure|b/bc/Flag_of_Madagascar.svg",
+"Senegal|do|África|f|Dacar|senegalês|francês,uolofe|Franco|sn|Mauritânia,Mali,Guiné,Guiné-Bissau,Gâmbia|18|197|Saint-Louis,Thiès,Touba|Thieboudienne,Yassa,Mafé|Lago Rosa,Ilha de Gorée,Monumento da Renascença Africana|verde,amarelo,vermelho|Uma estrela||f/fd/Flag_of_Senegal.svg",
+"Camarões|dos|África|f|Yaoundé|camaronês|francês,inglês|Franco|cm|Nigéria,Chade,República Centro-Africana,Congo,Gabão,Guiné Equatorial|28|475|Douala,Bamenda,Garoua|Ndolé,Eru,Achu|Praia de Kribi,Parque Waza,Quedas de Lobé|verde,vermelho,amarelo|Uma estrela|Leão|4/4f/Flag_of_Cameroon.svg",
+"Gana|de|África|f|Acra|ganês|inglês|Cedi|gh|Costa do Marfim,Burquina Fasso,Togo|34|239|Kumasi,Tamale,Cape Coast|Fufu,Waakye,Kelewele|Ponte suspensa de Kakum,Lago Volta,Castelo de Elmina|vermelho,amarelo,verde,preto|Uma estrela||1/19/Flag_of_Ghana.svg",
+"Etiópia|da|África|f|Adis Abeba|etíope|amárico|Birr|et|Eritreia,Djibuti,Somália,Quênia,Sudão do Sul,Sudão|126|1104|Gondar,Lalibela,Bahir Dar|Injera,Doro wat,Shiro|Igrejas de pedra de Lalibela,Vulcão Erta Ale,Castelos de Gondar|verde,amarelo,vermelho,azul|Uma estrela||7/71/Flag_of_Ethiopia.svg",
+"Argélia|da|África|f|Argel|argelino|árabe,berbere,francês|Dinar|dz|Marrocos,Tunísia,Líbia,Níger,Mali,Mauritânia|46|2382|Orã,Constantina,Annaba|Chorba frik,Rechta,Chakhchoukha|Ruínas de Timgad,Montanhas Hoggar,Pinturas de Tassili|verde,branco,vermelho|Uma lua||7/77/Flag_of_Algeria.svg",
+"Guatemala|da|América|m|Cidade da Guatemala||espanhol|Quetzal|gt|México,Belize,Honduras,El Salvador|17.6|109|Antigua,Quetzaltenango|Pepián|Ruínas maias de Tikal,Lago Atitlán||||e/ec/Flag_of_Guatemala.svg",
+"Honduras|de|América|m|Tegucigalpa||espanhol|Lempira|hn|Guatemala,El Salvador,Nicarágua|10.6|112|San Pedro Sula,La Ceiba|Baleada|Ruínas maias de Copán||||7/79/Flag_of_Honduras_(1949–2022,_2026–present).svg",
+"El Salvador|de|América|m|San Salvador||espanhol|Dólar|sv|Guatemala,Honduras|6.3|21|Santa Ana,San Miguel|Pupusa|Joya de Cerén||||3/34/Flag_of_El_Salvador.svg",
+"Nicarágua|da|América|m|Manágua||espanhol|Córdoba|ni|Honduras,Costa Rica|7|130|Granada,León|Nacatamal|Vulcão Masaya,Ilha de Ometepe||||1/19/Flag_of_Nicaragua.svg",
+"Haiti|do|América|m|Porto Príncipe||francês,crioulo|Gourde|ht|República Dominicana|11.7|28|Gonaïves,Jacmel|Griot|Cidadela Laferrière||||5/56/Flag_of_Haiti.svg",
+"República Dominicana|da|América|m|Santo Domingo||espanhol|Peso|do|Haiti|11.3|49|Punta Cana,La Romana|Mangú|Praias de Punta Cana||||9/9f/Flag_of_the_Dominican_Republic.svg",
+"Bahamas|das|América|m|Nassau||inglês|Dólar|bs||0.4|14|Freeport||Praia dos porcos nadadores||||9/93/Flag_of_the_Bahamas.svg",
+"Barbados|de|América|m|Bridgetown||inglês|Dólar|bb||0.3|0.43|Speightstown|Cou-cou com peixe-voador|||||e/ef/Flag_of_Barbados.svg",
+"Trinidad e Tobago|de|América|m|Port of Spain||inglês|Dólar|tt||1.4|5|San Fernando,Chaguanas|Doubles|Lago de asfalto Pitch Lake||||6/64/Flag_of_Trinidad_and_Tobago.svg",
+"Guiana|da|América|m|Georgetown||inglês|Dólar|gy|Brasil,Venezuela,Suriname|0.8|215|Linden,Lethem|Pepperpot|Cataratas de Kaieteur||||9/99/Flag_of_Guyana.svg",
+"Suriname|do|América|m|Paramaribo||holandês|Dólar|sr|Brasil,Guiana|0.6|164|Lelydorp,Nieuw Nickerie|Pom|Reserva Brownsberg||||6/60/Flag_of_Suriname.svg",
+"Tchéquia|da|Europa|m|Praga||tcheco|Coroa|cz|Alemanha,Polônia,Eslováquia,Áustria|10.9|79|Brno,Ostrava|Svíčková|Ponte Carlos,Relógio Astronômico medieval||||c/cb/Flag_of_the_Czech_Republic.svg",
+"Hungria|da|Europa|m|Budapeste||húngaro|Florim|hu|Áustria,Eslováquia,Ucrânia,Romênia,Sérvia,Croácia,Eslovênia|9.6|93|Debrecen,Szeged|Goulash,Langos|Ponte das Correntes,Lago Balaton||||c/c1/Flag_of_Hungary.svg",
+"Romênia|da|Europa|m|Bucareste||romeno|Leu|ro|Ucrânia,Moldávia,Hungria,Sérvia,Bulgária|19|238|Cluj-Napoca,Timisoara|Sarmale|Castelo de Bran||||7/73/Flag_of_Romania.svg",
+"Bulgária|da|Europa|m|Sófia||búlgaro|Euro|bg|Romênia,Sérvia,Macedônia do Norte,Grécia,Turquia|6.4|111|Plovdiv,Varna|Banitsa|Mosteiro de Rila||||9/9a/Flag_of_Bulgaria.svg",
+"Sérvia|da|Europa|m|Belgrado||sérvio|Dinar|rs|Hungria,Romênia,Bulgária,Macedônia do Norte,Montenegro,Bósnia e Herzegovina,Croácia|6.6|77|Novi Sad,Nis|Karadjordjeva|Templo de São Sava||||f/ff/Flag_of_Serbia.svg",
+"Albânia|da|Europa|m|Tirana||albanês|Lek|al|Montenegro,Macedônia do Norte,Grécia|2.7|29|Durrës,Vlorë|Tavë kosi|Ruínas de Butrint||||3/36/Flag_of_Albania.svg",
+"Eslováquia|da|Europa|m|Bratislava||eslovaco|Euro|sk|Tchéquia,Polônia,Ucrânia,Hungria,Áustria|5.4|49|Kosice,Zilina|Bryndzové halušky|Castelo de Spiš||||e/e6/Flag_of_Slovakia.svg",
+"Eslovênia|da|Europa|m|Liubliana||esloveno|Euro|si|Itália,Áustria,Hungria,Croácia|2.1|20|Maribor,Piran|Potica|Lago Bled,Caverna de Postojna||||f/f0/Flag_of_Slovenia.svg",
+"Luxemburgo|de|Europa|m|Luxemburgo||luxemburguês,francês,alemão|Euro|lu|Bélgica,França,Alemanha|0.67|2.6|Esch-sur-Alzette,Vianden|Judd mat gaardebounen|Casamatas do Bock||||d/da/Flag_of_Luxembourg.svg",
+"Malta|de|Europa|m|Valeta||maltês,inglês|Euro|mt||0.55|0.32|Sliema,Mdina|Pastizzi|Lagoa Azul da ilha de Comino||||7/73/Flag_of_Malta.svg",
+"Mônaco|de|Europa|m|Mônaco||francês|Euro|mc|França|0.04|0.002||Barbagiuan|Cassino de Monte Carlo||||e/ea/Flag_of_Monaco.svg",
+"Vaticano|do|Europa|m|Cidade do Vaticano||italiano,latim|Euro|va|Itália|0.001|0.0005|||Capela Sistina,Basílica de São Pedro||||b/b3/Flag_of_Vatican_City_(2023–present).svg",
+"Estônia|da|Europa|m|Tallinn||estoniano|Euro|ee|Letônia,Rússia|1.4|45|Tartu,Pärnu|Kama|Parque Lahemaa||||8/8f/Flag_of_Estonia.svg",
+"Letônia|da|Europa|m|Riga||letão|Euro|lv|Estônia,Lituânia,Belarus,Rússia|1.9|65|Daugavpils,Jūrmala|Ervilha cinza com bacon|Casa dos Cabeças Negras||||8/84/Flag_of_Latvia.svg",
+"Lituânia|da|Europa|m|Vilnius||lituano|Euro|lt|Letônia,Belarus,Polônia,Rússia|2.9|65|Kaunas,Klaipeda|Cepelinai|Colina das Cruzes||||1/11/Flag_of_Lithuania.svg",
+"Chipre|do|Europa|m|Nicósia||grego,turco|Euro|cy||1.3|9|Limassol,Lárnaca|Queijo halloumi|Rocha de Afrodite||||d/d4/Flag_of_Cyprus.svg",
+"Líbano|do|Ásia|m|Beirute||árabe,francês|Libra|lb|Síria,Israel|5.5|10|Trípoli,Sídon,Biblos|Kibe,Tabule|Ruínas de Baalbek,Gruta de Jeita||||5/59/Flag_of_Lebanon.svg",
+"Síria|da|Ásia|m|Damasco||árabe|Libra|sy|Turquia,Iraque,Jordânia,Líbano,Israel|23|185|Alepo,Homs|Kibe labanieh|Ruínas de Palmira||||5/54/Flag_of_Syria_(2025-).svg",
+"Iraque|do|Ásia|m|Bagdá||árabe,curdo|Dinar|iq|Turquia,Irã,Kuwait,Arábia Saudita,Jordânia,Síria|45|438|Mossul,Basra|Masgouf|Ruínas da Babilônia||||f/f6/Flag_of_Iraq.svg",
+"Irã|do|Ásia|m|Teerã||persa|Rial|ir|Turquia,Iraque,Armênia,Azerbaijão,Turcomenistão,Afeganistão,Paquistão|89|1648|Isfahan,Shiraz,Tabriz|Ghormeh sabzi|Ruínas de Persépolis||||c/ca/Flag_of_Iran.svg",
+"Emirados Árabes Unidos|dos|Ásia|m|Abu Dhabi||árabe|Dirham|ae|Arábia Saudita,Omã|10|84|Dubai,Sharjah|Al harees|Prédio Burj Khalifa||||c/cb/Flag_of_the_United_Arab_Emirates.svg",
+"Catar|do|Ásia|m|Doha||árabe|Riyal|qa|Arábia Saudita|3|12|Lusail,Al Wakrah|Machboos|Estádio Lusail||||6/65/Flag_of_Qatar.svg",
+"Jordânia|da|Ásia|m|Amã||árabe|Dinar|jo|Síria,Iraque,Arábia Saudita,Israel|11.5|89|Aqaba,Irbid|Mansaf|Cidade de pedra de Petra,Deserto de Wadi Rum||||c/c0/Flag_of_Jordan.svg",
+"Paquistão|do|Ásia|m|Islamabad||urdu,inglês,punjabi|Rúpia|pk|Índia,China,Afeganistão,Irã|245|881|Karachi,Lahore|Nihari|Mesquita Faisal,Sítio de Mohenjo-daro||||3/32/Flag_of_Pakistan.svg",
+"Bangladesh|de|Ásia|m|Daca||bengali|Taka|bd|Índia,Mianmar|173|148|Chittagong,Sylhet|Peixe hilsa|Praia de Cox's Bazar||||f/f9/Flag_of_Bangladesh.svg",
+"Sri Lanka|do|Ásia|m|Sri Jayewardenepura Kotte||cingalês,tâmil|Rúpia|lk||22|66|Kandy,Galle|Kottu roti|Rocha de Sigiriya||||1/11/Flag_of_Sri_Lanka.svg",
+"Mongólia|da|Ásia|m|Ulan Bator||mongol|Tugrik|mn|Rússia,China|3.5|1564|Erdenet,Darkhan|Buuz|Estátua gigante de Gengis Khan||||4/4c/Flag_of_Mongolia.svg",
+"Coreia do Norte|da|Ásia|m|Pyongyang||coreano|Won|kp|China,Rússia,Coreia do Sul|26|121|Hamhung,Wonsan|Naengmyeon|Torre Juche||||4/4d/Flag_of_North_Korea_(2026–present).svg",
+"Filipinas|das|Ásia|m|Manila||filipino,inglês|Peso|ph||115|300|Cebu,Davao|Adobo de frango,Halo-halo|Colinas de Chocolate,Vulcão Mayon||||9/99/Flag_of_the_Philippines.svg",
+"Malásia|da|Ásia|m|Kuala Lumpur||malaio|Ringgit|my|Tailândia,Indonésia,Brunei|34|330|Penang,Malaca|Nasi lemak|Torres Petronas,Cavernas Batu||||6/66/Flag_of_Malaysia.svg",
+"Singapura|de|Ásia|m|Singapura||inglês,malaio,mandarim,tâmil|Dólar|sg||6|0.73||Chilli crab|Hotel Marina Bay Sands,Jardins com superárvores||||4/48/Flag_of_Singapore.svg",
+"Camboja|do|Ásia|m|Phnom Penh||khmer|Riel|kh|Tailândia,Laos,Vietnã|17|181|Siem Reap,Battambang|Amok de peixe|Templo de Angkor Wat||||8/83/Flag_of_Cambodia.svg",
+"Cazaquistão|do|Ásia|m|Astana||cazaque,russo|Tenge|kz|Rússia,China,Quirguistão,Uzbequistão,Turcomenistão|20|2725|Almaty,Shymkent|Beshbarmak|Base espacial de Baikonur||||d/d3/Flag_of_Kazakhstan.svg",
+"Geórgia|da|Ásia|m|Tbilisi||georgiano|Lari|ge|Rússia,Azerbaijão,Armênia,Turquia|3.7|70|Batumi,Kutaisi|Khachapuri|Cidade-caverna de Vardzia||||0/0f/Flag_of_Georgia.svg",
+"Armênia|da|Ásia|m|Ierevan||armênio|Dram|am|Geórgia,Azerbaijão,Irã,Turquia|3|30|Gyumri,Vanadzor|Pão lavash|Lago Sevan||||2/2f/Flag_of_Armenia.svg",
+"Tunísia|da|África|m|Túnis||árabe,francês|Dinar|tn|Argélia,Líbia|12.4|164|Sfax,Sousse|Brik|Ruínas de Cartago,Anfiteatro de El Jem||||c/ce/Flag_of_Tunisia.svg",
+"Líbia|da|África|m|Trípoli||árabe|Dinar|ly|Egito,Sudão,Chade,Níger,Argélia,Tunísia|7|1760|Bengasi,Misrata|Bazeen|Ruínas de Leptis Magna||||0/05/Flag_of_Libya.svg",
+"Sudão|do|África|m|Cartum||árabe,inglês|Libra|sd|Egito,Líbia,Chade,República Centro-Africana,Sudão do Sul,Etiópia,Eritreia|49|1861|Omdurman,Nyala|Kisra|Pirâmides de Meroé||||0/01/Flag_of_Sudan.svg",
+"Tanzânia|da|África|m|Dodoma||suaíli,inglês|Xelim|tz|Quênia,Uganda,Ruanda,Burundi,República Democrática do Congo,Zâmbia,Malaui,Moçambique|67|947|Dar es Salaam,Arusha|Pizza de Zanzibar|Monte Kilimanjaro,Parque Serengeti||||3/38/Flag_of_Tanzania.svg",
+"Uganda|de|África|m|Kampala||inglês,suaíli|Xelim|ug|Quênia,Sudão do Sul,República Democrática do Congo,Ruanda,Tanzânia|48|241|Entebbe,Jinja|Rolex de ovo com chapati|Floresta de Bwindi||||4/4e/Flag_of_Uganda.svg",
+"Ruanda|de|África|m|Kigali||quiniaruanda,inglês,francês,suaíli|Franco|rw|Uganda,Tanzânia,Burundi,República Democrática do Congo|14|26|Butare,Gisenyi|Isombe|Parque dos Vulcões||||1/17/Flag_of_Rwanda.svg",
+"República Democrática do Congo|da|África|m|Kinshasa||francês,lingala,suaíli|Franco|cd|Congo,República Centro-Africana,Sudão do Sul,Uganda,Ruanda,Burundi,Tanzânia,Zâmbia,Angola|102|2345|Lubumbashi,Goma|Pondu|Parque de Virunga||||6/6f/Flag_of_the_Democratic_Republic_of_the_Congo.svg",
+"Costa do Marfim|da|África|m|Yamoussoukro||francês|Franco|ci|Gana,Burquina Fasso,Mali,Guiné,Libéria|29|322|Abidjan,Bouaké|Attiéké|Basílica de Nossa Senhora da Paz||||f/fe/Flag_of_Côte_d'Ivoire.svg",
+"Mali|do|África|m|Bamako||bambara,francês|Franco|ml|Argélia,Níger,Burquina Fasso,Costa do Marfim,Guiné,Senegal,Mauritânia|23|1240|Timbuktu,Gao||Grande Mesquita de Djenné||||9/92/Flag_of_Mali.svg",
+"Zimbábue|do|África|m|Harare||inglês,xona|Dólar|zw|África do Sul,Botsuana,Zâmbia,Moçambique|16|391|Bulawayo,Mutare|Sadza|Lago Kariba||||6/6a/Flag_of_Zimbabwe.svg",
+"Namíbia|da|África|m|Windhoek||inglês,africâner|Dólar|na|Angola,Zâmbia,Botsuana,África do Sul|2.9|825|Swakopmund,Walvis Bay|Kapana|Dunas de Sossusvlei,Costa dos Esqueletos||||0/00/Flag_of_Namibia.svg",
+"Botsuana|de|África|m|Gaborone||inglês,tsuana|Pula|bw|Namíbia,Zâmbia,Zimbábue,África do Sul|2.5|582|Maun,Francistown|Seswaa|Delta do Okavango||||f/fa/Flag_of_Botswana.svg",
+"Guiné-Bissau|da|África|m|Bissau||português|Franco|gw|Senegal,Guiné|2.1|36|Bafatá,Gabu|Caldo de mancarra|Arquipélago dos Bijagós||||0/01/Flag_of_Guinea-Bissau.svg",
+"São Tomé e Príncipe|de|África|m|São Tomé||português|Dobra|st||0.23|0.96|Santo António,Neves||Pico Cão Grande||||0/0a/Flag_of_São_Tomé_and_Príncipe.svg",
+"Timor-Leste|do|Ásia|m|Díli||tétum,português|Dólar|tl|Indonésia|1.4|15|Baucau,Maliana|Ikan pepes|Cristo Rei de Díli||||2/26/Flag_of_East_Timor.svg",
+"Papua-Nova Guiné|da|Oceania|m|Port Moresby||tok pisin,inglês|Kina|pg|Indonésia|10|463|Lae,Mount Hagen|Mumu|Trilha de Kokoda||||e/e3/Flag_of_Papua_New_Guinea.svg",
+"Samoa|de|Oceania|m|Apia||samoano,inglês|Tala|ws||0.2|2.8||Palusami de taro|Poço To Sua||||3/31/Flag_of_Samoa.svg",
+"Tonga|de|Oceania|m|Nuku'alofa||tonganês,inglês|Pa'anga|to||0.1|0.75|Neiafu||Arco de pedra Ha'amonga||||9/9a/Flag_of_Tonga.svg",
+"Antígua e Barbuda|de|América|d|Saint John's||inglês|Dólar|ag||0.09|0.44|Codrington||Estaleiro de Nelson||||8/89/Flag_of_Antigua_and_Barbuda.svg",
+"Belize|de|América|d|Belmopan||inglês,espanhol|Dólar|bz|México,Guatemala|0.4|23|San Ignacio,Orange Walk||Grande Buraco Azul||||e/e7/Flag_of_Belize.svg",
+"Dominica|da|América|d|Roseau||inglês|Dólar|dm||0.07|0.75|Portsmouth||Lago Fervente||||c/c4/Flag_of_Dominica.svg",
+"Granada|de|América|d|Saint George's||inglês|Dólar|gd||0.12|0.34|Gouyave|Oil down|Parque de esculturas submarinas||||b/bc/Flag_of_Grenada.svg",
+"Santa Lúcia|de|América|d|Castries||inglês|Dólar|lc||0.18|0.62|Soufrière,Gros Islet||Montanhas Pitons||||9/9f/Flag_of_Saint_Lucia.svg",
+"São Cristóvão e Névis|de|América|d|Basseterre||inglês|Dólar|kn||0.05|0.26|Charlestown||Fortaleza Brimstone Hill||||f/fe/Flag_of_Saint_Kitts_and_Nevis.svg",
+"São Vicente e Granadinas|de|América|d|Kingstown||inglês|Dólar|vc||0.1|0.39|Barrouallie||Vulcão La Soufrière||||6/6d/Flag_of_Saint_Vincent_and_the_Grenadines.svg",
+"Andorra|de|Europa|d|Andorra-a-Velha||catalão|Euro|ad|França,Espanha|0.08|0.47|Escaldes-Engordany,Encamp|Trinxat|Estação de esqui Grandvalira||||1/19/Flag_of_Andorra.svg",
+"Belarus|de|Europa|d|Minsk||bielorrusso,russo|Rublo|by|Rússia,Ucrânia,Polônia,Lituânia,Letônia|9.1|208|Brest,Gomel|Draniki|Castelo de Mir||||8/85/Flag_of_Belarus.svg",
+"Bósnia e Herzegovina|da|Europa|d|Sarajevo||bósnio,croata,sérvio|Marco|ba|Croácia,Sérvia,Montenegro|3.2|51|Mostar,Banja Luka|Ćevapi|Ponte de Mostar||||b/bf/Flag_of_Bosnia_and_Herzegovina.svg",
+"Liechtenstein|de|Europa|d|Vaduz||alemão|Franco|li|Suíça,Áustria|0.04|0.16|Schaan,Balzers|Käsknöpfle|||||4/47/Flag_of_Liechtenstein.svg",
+"Macedônia do Norte|da|Europa|d|Escópia||macedônio,albanês|Dinar|mk|Sérvia,Bulgária,Grécia,Albânia|1.8|26|Ohrid,Bitola|Tavče gravče|||||7/79/Flag_of_North_Macedonia.svg",
+"Moldávia|da|Europa|d|Chisinau||romeno|Leu|md|Romênia,Ucrânia|2.5|34|Tiraspol,Balti|Mămăligă|Adegas de Mileștii Mici||||2/27/Flag_of_Moldova.svg",
+"Montenegro|de|Europa|d|Podgorica||montenegrino,sérvio|Euro|me|Croácia,Bósnia e Herzegovina,Sérvia,Albânia|0.62|14|Budva,Kotor|Presunto de Njeguši|Ilha de Sveti Stefan||||6/64/Flag_of_Montenegro.svg",
+"San Marino|de|Europa|d|San Marino||italiano|Euro|sm|Itália|0.03|0.06|Serravalle|Torta Tre Monti|Torre Guaita||||b/b1/Flag_of_San_Marino.svg",
+"Azerbaijão|do|Ásia|d|Baku||azerbaijano|Manat|az|Rússia,Geórgia,Armênia,Irã,Turquia|10.2|87|Ganja,Sumqayit|Plov com crosta shah|Torres das Chamas||||d/dd/Flag_of_Azerbaijan.svg",
+"Bahrein|do|Ásia|d|Manama||árabe|Dinar|bh||1.5|0.79|Riffa,Muharraq||Árvore da Vida no deserto||||2/2c/Flag_of_Bahrain.svg",
+"Brunei|de|Ásia|d|Bandar Seri Begawan||malaio|Dólar|bn|Malásia|0.46|5.8|Kuala Belait,Seria|Ambuyat|Palácio Istana Nurul Iman||||9/9c/Flag_of_Brunei.svg",
+"Butão|do|Ásia|d|Thimphu||dzongkha|Ngultrum|bt|China,Índia|0.78|38|Paro,Punakha|Ema datshi|Mosteiro Ninho do Tigre||||9/91/Flag_of_Bhutan.svg",
+"Iêmen|do|Ásia|d|Saná||árabe|Rial|ye|Arábia Saudita,Omã|39|528|Áden,Taiz|Saltah|Dragoeiros da ilha de Socotra||||8/89/Flag_of_Yemen.svg",
+"Kuwait|do|Ásia|d|Cidade do Kuwait||árabe|Dinar|kw|Iraque,Arábia Saudita|4.9|18|Hawalli,Jahra||||||a/aa/Flag_of_Kuwait.svg",
+"Laos|do|Ásia|d|Vientiane||laociano|Kip|la|China,Vietnã,Camboja,Tailândia,Mianmar|7.7|237|Luang Prabang,Pakse|Larb|Planície dos Jarros||||5/56/Flag_of_Laos.svg",
+"Maldivas|das|Ásia|d|Malé||divehi|Rufiyaa|mv||0.52|0.3|Addu|Mas huni|||||0/0f/Flag_of_Maldives.svg",
+"Mianmar|de|Ásia|d|Naypyidaw||birmanês|Kyat|mm|China,Laos,Tailândia,Bangladesh,Índia|54|677|Yangon,Mandalay|Mohinga|Templos de Bagan||||8/8c/Flag_of_Myanmar.svg",
+"Omã|de|Ásia|d|Mascate||árabe|Rial|om|Arábia Saudita,Emirados Árabes Unidos,Iêmen|5|310|Salalah,Nizwa|Shuwa|Grande Mesquita Sultão Qaboos||||d/dd/Flag_of_Oman.svg",
+"Quirguistão|do|Ásia|d|Bishkek||quirguiz,russo|Som|kg|Cazaquistão,China,Tajiquistão,Uzbequistão|7|200|Osh,Karakol|Laghman|Lago Issyk-Kul||||c/c7/Flag_of_Kyrgyzstan.svg",
+"Tajiquistão|do|Ásia|d|Duchambe||tajique,russo|Somoni|tj|Quirguistão,Uzbequistão,Afeganistão,China|10.4|143|Khujand,Khorugh|Qurutob|||||d/d0/Flag_of_Tajikistan.svg",
+"Turcomenistão|do|Ásia|d|Ashgabat||turcomeno|Manat|tm|Cazaquistão,Uzbequistão,Irã,Afeganistão|7.3|488|Mary,Türkmenabat|Ichlekli|Porta do Inferno de Darvaza||||1/1b/Flag_of_Turkmenistan.svg",
+"Uzbequistão|do|Ásia|d|Tashkent||uzbeque|Som|uz|Cazaquistão,Quirguistão,Tajiquistão,Afeganistão,Turcomenistão|36|447|Samarcanda,Bucara|Norin|Praça Registan||||8/84/Flag_of_Uzbekistan.svg",
+"Benim|do|África|d|Porto-Novo||francês,fon|Franco|bj|Togo,Burquina Fasso,Níger,Nigéria|14|115|Cotonou,Parakou||Vila flutuante de Ganvié||||0/0a/Flag_of_Benin.svg",
+"Burquina Fasso|de|África|d|Uagadugu||francês,mossi|Franco|bf|Mali,Níger,Benim,Togo,Gana,Costa do Marfim|23|274|Bobo-Dioulasso,Koudougou|Riz gras|Picos de Sindou||||3/31/Flag_of_Burkina_Faso.svg",
+"Burundi|do|África|d|Gitega||kirundi,francês,inglês|Franco|bi|Ruanda,Tanzânia,República Democrática do Congo|13|28|Bujumbura,Ngozi||||||5/50/Flag_of_Burundi.svg",
+"Chade|do|África|d|N'Djamena||francês,árabe|Franco|td|Líbia,Sudão,República Centro-Africana,Camarões,Nigéria,Níger|19|1284|Moundou,Abéché||Lagos de Ounianga||||4/4b/Flag_of_Chad.svg",
+"Comores|de|África|d|Moroni||comoriano,árabe,francês|Franco|km||0.85|1.9|Mutsamudu,Fomboni||Vulcão Karthala||||9/94/Flag_of_the_Comoros.svg",
+"Congo|do|África|d|Brazzaville||francês,lingala|Franco|cg|Gabão,Camarões,República Centro-Africana,República Democrática do Congo,Angola|6.1|342|Pointe-Noire,Dolisie||Parque Odzala-Kokoua||||9/92/Flag_of_the_Republic_of_the_Congo.svg",
+"Djibuti|do|África|d|Djibuti||francês,árabe,somali|Franco|dj|Eritreia,Etiópia,Somália|1.1|23|Ali Sabieh,Tadjoura|Skoudehkaris|Lago Assal||||3/34/Flag_of_Djibouti.svg",
+"Eritreia|da|África|d|Asmara||tigrínia,árabe,inglês|Nakfa|er|Sudão,Etiópia,Djibuti|3.6|118|Massawa,Keren|Zigni|||||2/29/Flag_of_Eritrea.svg",
+"Essuatíni|de|África|d|Mbabane||suázi,inglês|Lilangeni|sz|África do Sul,Moçambique|1.2|17|Manzini,Lobamba||Rocha Sibebe||||f/fb/Flag_of_Eswatini.svg",
+"Gabão|do|África|d|Libreville||francês|Franco|ga|Guiné Equatorial,Camarões,Congo|2.4|268|Port-Gentil,Franceville|Poulet nyembwe|Parque de Loango||||0/04/Flag_of_Gabon.svg",
+"Gâmbia|da|África|d|Banjul||inglês,mandinga|Dalasi|gm|Senegal|2.7|11|Serekunda,Brikama|Domoda|Círculos de pedra de Wassu||||7/77/Flag_of_The_Gambia.svg",
+"Guiné|da|África|d|Conacri||francês|Franco|gn|Guiné-Bissau,Senegal,Mali,Costa do Marfim,Libéria,Serra Leoa|14|246|Kankan,Kindia||Monte Nimba||||e/ed/Flag_of_Guinea.svg",
+"Lesoto|do|África|d|Maseru||sesoto,inglês|Loti|ls|África do Sul|2.3|30|Teyateyaneng,Mafeteng||Cachoeira Maletsunyane||||4/4a/Flag_of_Lesotho.svg",
+"Libéria|da|África|d|Monróvia||inglês|Dólar|lr|Serra Leoa,Guiné,Costa do Marfim|5.4|111|Gbarnga,Buchanan||Parque de Sapo||||b/b8/Flag_of_Liberia.svg",
+"Malaui|do|África|d|Lilongue||inglês,chichewa|Kwacha|mw|Tanzânia,Moçambique,Zâmbia|21|118|Blantyre,Mzuzu|Chambo grelhado|Monte Mulanje||||d/d1/Flag_of_Malawi.svg",
+"Mauritânia|da|África|d|Nouakchott||árabe,francês|Ouguiya|mr|Argélia,Mali,Senegal|4.9|1031|Nouadhibou,Chinguetti||Olho do Saara||||4/43/Flag_of_Mauritania.svg",
+"Maurício|de|África|d|Port Louis||inglês,francês,crioulo|Rúpia|mu||1.3|2|Curepipe,Mahébourg|Dholl puri|Terra das Sete Cores||||7/77/Flag_of_Mauritius.svg",
+"Níger|do|África|d|Niamei||francês,hauçá|Franco|ne|Argélia,Líbia,Chade,Nigéria,Benim,Burquina Fasso,Mali|26|1267|Zinder,Agadez||Deserto de Ténéré||||f/f4/Flag_of_Niger.svg",
+"República Centro-Africana|da|África|d|Bangui||sango,francês|Franco|cf|Chade,Sudão,Sudão do Sul,República Democrática do Congo,Congo,Camarões|5.3|623|Bimbo,Berbérati||||||6/6f/Flag_of_the_Central_African_Republic.svg",
+"Seicheles|das|África|d|Vitória||crioulo,inglês,francês|Rúpia|sc||0.12|0.46|||Praia Anse Source d'Argent||||f/fc/Flag_of_Seychelles.svg",
+"Serra Leoa|da|África|d|Freetown||inglês|Leone|sl|Guiné,Libéria|8.5|72|Bo,Kenema||Santuário de chimpanzés Tacugama||||1/17/Flag_of_Sierra_Leone.svg",
+"Somália|da|África|d|Mogadíscio||somali,árabe|Xelim|so|Djibuti,Etiópia,Quênia|18|638|Hargeisa,Kismayo|Canjeero|Pinturas de Laas Geel||||a/a0/Flag_of_Somalia.svg",
+"Sudão do Sul|do|África|d|Juba||inglês,árabe|Libra|ss|Sudão,Etiópia,Quênia,Uganda,República Democrática do Congo,República Centro-Africana|11.5|644|Malakal,Wau||Pântano Sudd||||7/7a/Flag_of_South_Sudan.svg",
+"Togo|do|África|d|Lomé||francês|Franco|tg|Gana,Burquina Fasso,Benim|9.3|57|Sokodé,Kara||Casas de barro de Koutammakou||||6/68/Flag_of_Togo.svg",
+"Zâmbia|da|África|d|Lusaka||inglês|Kwacha|zm|República Democrática do Congo,Tanzânia,Malaui,Moçambique,Zimbábue,Botsuana,Namíbia,Angola|20.5|753|Ndola,Kitwe,Livingstone|Nshima|Parque South Luangwa||||0/06/Flag_of_Zambia.svg",
+"Ilhas Marshall|das|Oceania|d|Majuro||marshalês,inglês|Dólar|mh||0.04|0.18|Ebeye||Atol de Bikini||||2/2e/Flag_of_the_Marshall_Islands.svg",
+"Ilhas Salomão|das|Oceania|d|Honiara||inglês|Dólar|sb||0.76|28|Gizo,Auki||Ilha de Guadalcanal||||7/74/Flag_of_the_Solomon_Islands.svg",
+"Kiribati|de|Oceania|d|Tarawa do Sul||gilbertês,inglês|Dólar|ki||0.13|0.81|Betio||Ilha Christmas do Pacífico||||d/d3/Flag_of_Kiribati.svg",
+"Micronésia|da|Oceania|d|Palikir||inglês|Dólar|fm||0.11|0.7|Kolonia,Weno||Cidade de pedra de Nan Madol||||e/e4/Flag_of_the_Federated_States_of_Micronesia.svg",
+"Nauru|de|Oceania|d|Yaren||nauruano,inglês|Dólar|nr||0.012|0.021|||||||3/30/Flag_of_Nauru.svg",
+"Palau|de|Oceania|d|Ngerulmud||palauano,inglês|Dólar|pw||0.018|0.46|Koror||Lago das Águas-vivas||||4/48/Flag_of_Palau.svg",
+"Tuvalu|de|Oceania|d|Funafuti||tuvaluano,inglês|Dólar|tv||0.01|0.026|||||||3/38/Flag_of_Tuvalu.svg",
+"Vanuatu|de|Oceania|d|Port Vila||bislama,inglês,francês|Vatu|vu||0.33|12|Luganville|Lap lap|Vulcão Yasur||||b/bc/Flag_of_Vanuatu.svg",
+"Israel|de|Ásia|-|Jerusalém||hebraico,árabe|Shekel|il|Líbano,Síria,Jordânia|||||||||",
+"Afeganistão|do|Ásia|-|Cabul||pachto,dari|Afegane|af|Irã,Paquistão,Turcomenistão,Uzbequistão,Tajiquistão,China|42|652|||||||",
+"Guiné Equatorial|da|África|-|Malabo||espanhol,francês,português|Franco|gq|Camarões,Gabão|1.8|28|||||||"];
+var GEO_MAO = {"f":["Brasil: Que esporte deixou o Brasil famoso, com cinco Copas do Mundo?=Futebol~Esqui na neve~Sumô#O Brasil ganhou as Copas de 1958, 1962, 1970, 1994 e 2002.",
+"Brasil: Que festa brasileira tem escola de samba e fantasia?=Carnaval~Páscoa~Dia das Mães#No Carnaval, cada escola conta uma história no desfile.",
+"Argentina: Que dança com passos dramáticos nasceu na Argentina?=Tango~Frevo~Hula#O tango nasceu perto do porto de Buenos Aires.",
+"Argentina: Que jogador famoso nasceu na Argentina?=Messi~Neymar~Cristiano Ronaldo#Messi nasceu na cidade de Rosário.",
+"Uruguai: O que os uruguaios levam para todo lado, com garrafa térmica?=Chimarrão~Sorvete~Sopa de letrinhas#Lá o chimarrão se chama mate.",
+"Uruguai: O que o Uruguai fez primeiro em 1930?=Recebeu a primeira Copa do Mundo~Foi à Lua~Inventou a pizza#E ainda foi o campeão!",
+"Paraguai: O que é o tererê, muito tomado no Paraguai?=Um mate gelado~Um pão doce~Uma sopa quente#É parecido com o chimarrão, mas com água bem fria.",
+"Chile: Que formato o Chile tem no mapa?=Bem comprido e fino~Redondo como bola~Igual a uma estrela#São mais de 4 mil quilômetros de ponta a ponta.",
+"Chile: O que são os Moais da Ilha de Páscoa?=Estátuas gigantes de pedra~Ovos de chocolate~Coelhos selvagens#São quase mil estátuas, feitas há centenas de anos.",
+"Bolívia: Que bicho peludo do tipo que cospe é comum na Bolívia?=Lhama~Coelho~Urso polar#A lhama cospe quando está irritada.",
+"Peru: Quem construiu a cidade de Machu Picchu?=Os incas~Os piratas~Os vikings#Ela fica no alto das montanhas dos Andes.",
+"Colômbia: Que grão gostoso, usado numa bebida quente, a Colômbia vende para o mundo?=Café~Milho de pipoca~Feijão#O café da Colômbia é um dos mais famosos do mundo.",
+"Colômbia: Que filme da Disney acontece na Colômbia?=Encanto~Frozen~Moana#A casa mágica da família Madrigal fica na Colômbia.",
+"Venezuela: O que é o Salto Ángel?=A cachoeira mais alta do mundo~Um pulo de ginástica~Um sapato de festa#A água cai de quase mil metros!",
+"Equador: Que bicho lento e gigante mora nas Ilhas Galápagos?=Tartaruga~Caramujo de corrida~Bicho-preguiça de gelo#Elas podem viver mais de cem anos.",
+"México: Que festa colorida do México lembra as pessoas que já morreram?=Dia dos Mortos~Dia da Mentira~Festa Junina#O filme Viva: A Vida É uma Festa mostra essa data.",
+"México: Como se chama o chapéu bem grande do México?=Sombrero~Boné~Capacete#Sombra em espanhol também é sombra: ele protege do sol.",
+"Estados Unidos: Em que país fica o primeiro parque da Disney?=Estados Unidos~Brasil~Egito#A Disneylândia abriu em 1955, na Califórnia.",
+"Estados Unidos: O que a Estátua da Liberdade segura no alto?=Uma tocha~Um sorvete~Um guarda-chuva#Na outra mão, ela segura uma tábua.",
+"Canadá: Que esporte com patins e taco é a paixão do Canadá?=Hóquei no gelo~Vôlei de praia~Capoeira#O disco usado no jogo se chama puck.",
+"Canadá: De que árvore é a folha da bandeira do Canadá?=Bordo~Bananeira~Coqueiro#Dessa árvore sai o xarope que vai na panqueca.",
+"Cuba: O que é muito comum ver nas ruas de Cuba?=Carros antigos coloridos~Trenós de neve~Camelos#Muitos carros têm mais de 60 anos.",
+"Jamaica: Que corredor da Jamaica é o mais rápido do mundo?=Usain Bolt~Pelé~Sonic#Ele correu 100 metros em 9,58 segundos.",
+"Jamaica: Que música nasceu na Jamaica?=Reggae~Samba~Forró#Bob Marley é o cantor de reggae mais famoso.",
+"Panamá: O que passa pelo Canal do Panamá?=Navios~Trens~Foguetes#O canal é um atalho entre dois oceanos.",
+"Costa Rica: Que bicho preguiçoso é símbolo da Costa Rica?=Bicho-preguiça~Tartaruga ninja~Urso#Ele dorme muito e desce da árvore uma vez por semana.",
+"Portugal: Que língua os portugueses falam?=A mesma que a nossa~Inglês~Japonês#Mas lá café da manhã se chama pequeno-almoço.",
+"Portugal: De onde saiu Pedro Álvares Cabral para chegar ao Brasil?=Portugal~Japão~Lua#Ele chegou em 1500.",
+"Espanha: Que festa na Espanha vira uma guerra de comida?=Guerra de tomates~Guerra de bolo~Guerra de macarrão#Ela se chama Tomatina.",
+"França: Do que é feita a Torre Eiffel?=Ferro~Chocolate~Madeira#Ela tem mais de 300 metros de altura.",
+"França: Que rato cozinheiro trabalha em Paris no cinema?=Remy, de Ratatouille~Mickey~Jerry#Ele cozinha escondido no chapéu do Linguini.",
+"Itália: O que a Torre de Pisa tem de engraçado?=É torta~É de queijo~Anda sozinha#O chão mole fez a torre inclinar.",
+"Itália: O que as pessoas usam para passear nas ruas de Veneza?=Barco~Trator~Patins#Lá, muitas ruas são de água.",
+"Alemanha: Que conto dos Irmãos Grimm, da Alemanha, tem uma casa de doces?=João e Maria~Moana~Peter Pan#A casa era da bruxa!",
+"Reino Unido: Que menino bruxo foi criado no Reino Unido?=Harry Potter~Pinóquio~Menino Maluquinho#A autora se chama J. K. Rowling.",
+"Reino Unido: Que bebida os ingleses adoram no fim da tarde?=Chá~Caldo de cana~Água de coco#Muitos colocam leite no chá.",
+"Suíça: Que doce gostoso a Suíça faz muito bem?=Chocolate~Paçoca~Pé de moleque#E eles comem muito chocolate também!",
+"Suécia: Que boneca forte de tranças ruivas nasceu num livro da Suécia?=Píppi Meialonga~Barbie~Emília#Ela é tão forte que levanta um cavalo.",
+"Noruega: Que povo navegador morava na Noruega antigamente?=Vikings~Incas~Faraós#Os vikings navegavam em barcos compridos.",
+"Dinamarca: Que brinquedo de montar nasceu na Dinamarca?=Lego~Pipa~Bola de gude#O nome quer dizer brincar bem.",
+"Finlândia: Quem mora na cidade de Rovaniemi, na Finlândia?=Papai Noel~Coelho da Páscoa~Saci#Dá para visitar o Papai Noel o ano inteiro.",
+"Grécia: Que grande competição de esportes nasceu na Grécia?=Olimpíadas~Copa do Mundo~Corrida de saco#Foi há quase 3 mil anos.",
+"Rússia: Como é a boneca famosa da Rússia?=Tem outras bonecas dentro~Voa~É feita de gelo#Ela se chama matrioska.",
+"Ucrânia: Que flor amarela e grande cobre os campos da Ucrânia?=Girassol~Rosa azul~Vitória-régia#A Ucrânia é um dos países que mais plantam girassol.",
+"Bélgica: Que personagens azuis e pequeninos nasceram na Bélgica?=Smurfs~Minions~Teletubbies#Eles moram em casas de cogumelo.",
+"Países Baixos: O que é muito usado para andar nas ruas de Amsterdã?=Bicicleta~Elefante~Balão#O país tem mais bicicletas do que pessoas.",
+"Países Baixos: Que flor colorida é famosa nos Países Baixos?=Tulipa~Mandacaru~Dente-de-leão#São campos inteiros de tulipas coloridas.",
+"Irlanda: Que ser baixinho de verde guarda um pote de ouro nas lendas da Irlanda?=Leprechaun~Lobisomem~Curupira#O pote fica no fim do arco-íris.",
+"Áustria: Que músico famoso, que tocava desde criança, nasceu na Áustria?=Mozart~Michael Jackson~Luiz Gonzaga#Ele já compunha com 5 anos!",
+"Polônia: Que bicho enorme e peludo parecido com boi vive nas florestas da Polônia?=Bisão~Canguru~Girafa#É o maior animal terrestre da Europa.",
+"Croácia: O que tem na camisa da seleção da Croácia?=Quadradinhos vermelhos e brancos~Bolinhas roxas~Flores#Os quadradinhos também estão na bandeira.",
+"Islândia: O que a Islândia tem muito?=Vulcões e gelo~Desertos de areia~Coqueiros#Por isso é chamada de terra do gelo e do fogo.",
+"Turquia: Como as pessoas veem a Capadócia do alto?=De balão~De tapete mágico~De submarino#São dezenas de balões no céu ao mesmo tempo.",
+"Japão: Que luta com lutadores bem grandes é do Japão?=Sumô~Capoeira~Boxe#Perde quem sai do círculo ou encosta no chão.",
+"Japão: Como se chamam os desenhos animados japoneses?=Animes~Novelas~Gibis de pano#Pokémon é um anime.",
+"Japão: Como o japonês costuma comer?=Com pauzinhos~Com a pá~Com canudo#Os pauzinhos se chamam hashi.",
+"China: O que o panda-gigante mais come?=Bambu~Pizza~Peixe frito#Ele passa mais de 10 horas por dia comendo.",
+"China: Que objeto que voa com vento foi inventado na China?=Pipa~Avião~Balão de festa#A pipa tem mais de 2 mil anos.",
+"Coreia do Sul: Que tipo de música com muita dança vem da Coreia do Sul?=K-pop~Forró~Ópera#O BTS e o BLACKPINK são de lá.",
+"Índia: Que animal anda solto nas ruas da Índia e é muito respeitado?=Vaca~Pinguim~Zebra#Para muitos indianos, a vaca é sagrada.",
+"Índia: Em que história da Índia um menino é criado por lobos?=Mogli~Pinóquio~Aladdin#Seus amigos são o urso Balu e a pantera Baguera.",
+"Arábia Saudita: Que animal com corcova anda no deserto da Arábia Saudita?=Camelo~Rinoceronte~Foca#A corcova guarda gordura, não água!",
+"Tailândia: Que transporte de três rodas é famoso na Tailândia?=Tuk-tuk~Trenó~Carroça de abóbora#O nome imita o barulho do motor.",
+"Vietnã: Que chapéu é famoso no Vietnã?=Um em forma de cone~Um de cozinheiro~Um de pirata#Ele protege do sol e da chuva.",
+"Indonésia: Que lagarto enorme vive na Indonésia?=Dragão-de-komodo~Lagartixa~Tiranossauro#Ele chega a 3 metros de comprimento.",
+"Nepal: O que a bandeira do Nepal tem de diferente?=Não é retangular~É invisível~É redonda#É a única bandeira de país com essa forma.",
+"Austrália: Onde o canguru bebê fica?=Na bolsa da mãe~No ovo~Na toca do coelho#Quando nasce, ele é menor que uma uva grande.",
+"Austrália: Que bichinho fofo come folhas de eucalipto na Austrália?=Coala~Panda~Hamster#Ele dorme até 20 horas por dia.",
+"Nova Zelândia: Que animal existe em maior número que gente na Nova Zelândia?=Ovelha~Girafa~Macaco#São várias ovelhas para cada pessoa.",
+"Nova Zelândia: O que os jogadores de rúgbi da Nova Zelândia fazem antes do jogo?=Uma dança com caretas~Uma soneca~Um bolo#A dança maori se chama haka.",
+"Fiji: O que Fiji é?=Um monte de ilhas~Um deserto~Uma montanha de gelo#São mais de 300 ilhas.",
+"África do Sul: Que ave que nada mora numa praia da África do Sul?=Pinguim~Galinha~Papagaio#Nem todo pinguim mora no gelo.",
+"Egito: O que os egípcios antigos guardavam nas pirâmides?=Os faraós~Sorvete~Dinossauros#Os faraós eram os reis do Egito.",
+"Egito: Que animal de casa era muito querido no Egito antigo?=Gato~Hamster~Porco#Existia até uma deusa com cabeça de gata.",
+"Angola: Que língua se fala em Angola, igual à do Brasil?=Português~Chinês~Russo#Também se falam línguas como umbundo e quimbundo.",
+"Moçambique: O que Moçambique tem de sobra?=Praias bonitas~Montes de neve~Vulcões de chocolate#São mais de 2 mil quilômetros de praia.",
+"Marrocos: O que o Marrocos tem de famoso?=O deserto do Saara~Ursos-polares~Ilhas de gelo#O Saara é o maior deserto quente do mundo.",
+"Cabo Verde: O que Cabo Verde é?=Um grupo de ilhas~Um cabo de vassoura~Uma floresta gigante#São dez ilhas no meio do oceano.",
+"Quênia: Que bicho de pescoço comprido vive no Quênia?=Girafa~Pinguim~Canguru#O pescoço dela tem só 7 ossos, como o nosso.",
+"Madagascar: Que filme tem um leão, uma zebra, uma girafa e uma hipopótama?=Madagascar~Frozen~Carros#O Rei Julien é um lêmure, bicho que só existe lá.",
+"Senegal: Que árvore de tronco muito gordo é símbolo do Senegal?=Baobá~Pinheiro de Natal~Coqueiro-anão#Ela guarda água no tronco.",
+"Gana: Do que se faz o chocolate, que Gana planta muito?=Cacau~Batata~Cenoura#Gana é um dos maiores produtores de cacau.",
+"Etiópia: Que bebida dos adultos nasceu na Etiópia?=Café~Refrigerante~Suco de uva#Diz a lenda que as cabras descobriram o café.",
+"Nigéria: O que a Nigéria tem mais do que qualquer país da África?=Gente~Neve~Pinguins#São mais de 200 milhões de pessoas.",
+"Argélia: O que cobre a maior parte da Argélia?=Areia do deserto~Gelo~Floresta#A Argélia é o maior país da África.",
+"Camarões: Que bicho aparece no apelido da seleção de Camarões?=Leão~Camarão~Pato#Eles são os Leões Indomáveis."],"m":["Brasil: Com que país o Brasil tem a maior fronteira?=Bolívia~Argentina~Peru~Uruguai#São mais de 3.400 quilômetros.",
+"Argentina: De que país as Ilhas Malvinas são tema de disputa com a Argentina?=Reino Unido~Espanha~França~Chile#Os dois países entraram em guerra em 1982.",
+"Uruguai: Como o Uruguai ficou conhecido na final da Copa de 1950, no Maracanã?=Pelo Maracanaço~Pelo 7 a 1~Pela Mão de Deus~Pelo gol olímpico#O Uruguai venceu o Brasil por 2 a 1.",
+"Chile: O que o Deserto do Atacama tem de especial?=É o mais seco do mundo, fora os polos~É o maior do mundo~É todo de sal~Tem ursos#Em alguns pontos quase nunca chove.",
+"Bolívia: O que é o Salar de Uyuni?=O maior deserto de sal do mundo~Um mercado de peixe~Um vulcão ativo~Um estádio#Quando chove, ele vira um espelho gigante.",
+"Peru: De onde se veem melhor as Linhas de Nazca?=De avião~De submarino~Da praia~De trem#Os desenhos no chão são gigantes.",
+"Venezuela: Que riqueza a Venezuela tem mais que qualquer outro país?=Reservas de petróleo~Minas de diamante~Campos de trigo~Vinhedos#São as maiores reservas conhecidas do mundo.",
+"Equador: Por que o Equador tem esse nome?=Por causa da linha que corta a Terra ao meio~Por causa de um rei~Por causa de um cavalo~Por causa de um rio#A linha do Equador passa perto de Quito.",
+"Equador: Que cientista ficou famoso depois de visitar as Galápagos?=Charles Darwin~Albert Einstein~Isaac Newton~Santos Dumont#Os bichos de lá ajudaram na teoria da evolução.",
+"México: Que povo antigo fundou a cidade onde hoje é a Cidade do México?=Astecas~Incas~Vikings~Romanos#A cidade se chamava Tenochtitlán e ficava num lago.",
+"Estados Unidos: De que país os Estados Unidos compraram o Alasca?=Rússia~Canadá~Japão~Reino Unido#Foi em 1867, por cerca de 7 milhões de dólares.",
+"Estados Unidos: Quantas estrelas tem a bandeira dos Estados Unidos?=50~48~52~13#É uma para cada estado. As 13 listras são as primeiras colônias.",
+"Canadá: O que o Canadá tem mais que qualquer outro país?=Lagos~Vulcões~Pirâmides~Praias quentes#São centenas de milhares de lagos.",
+"Jamaica: Que esporte de inverno a Jamaica disputou e virou filme?=Bobsled~Esqui alpino~Curling~Patinação#O filme é Jamaica Abaixo de Zero.",
+"Panamá: Que oceanos o Canal do Panamá liga?=Atlântico e Pacífico~Índico e Atlântico~Pacífico e Índico~Ártico e Atlântico#Antes, os navios contornavam a América do Sul.",
+"Costa Rica: O que a Costa Rica não tem desde 1948?=Exército~Presidente~Escola~Estrada#Foi um dos primeiros países a acabar com o exército.",
+"Portugal: Que material das rolhas Portugal produz mais que todo mundo?=Cortiça~Borracha~Plástico~Bambu#A cortiça é a casca de uma árvore, o sobreiro.",
+"Espanha: O que o hino da Espanha tem de diferente?=Não tem letra oficial~Dura uma hora~É cantado em inglês~Só tem uma palavra#Os jogadores só escutam a música.",
+"França: Que presente famoso a França deu aos Estados Unidos?=A Estátua da Liberdade~A Casa Branca~A Ponte Golden Gate~O Monte Rushmore#Ela foi levada de navio, em pedaços.",
+"Itália: Que país inteiro fica dentro da cidade de Roma?=Vaticano~Mônaco~Malta~San Marino#É o menor país do mundo.",
+"Alemanha: Que festa de Munique é famosa pela cerveja?=Oktoberfest~Tomatina~Carnaval~Halloween#Apesar do nome, ela começa em setembro.",
+"Alemanha: Em que ano caiu o Muro de Berlim?=1989~1945~1969~2001#Ele dividiu a cidade por 28 anos.",
+"Reino Unido: Quais países formam o Reino Unido?=Inglaterra, Escócia, País de Gales e Irlanda do Norte~Inglaterra, França e Irlanda~Só a Inglaterra~Inglaterra e Austrália#A bandeira junta as cruzes de três deles.",
+"Suíça: O que a bandeira da Suíça tem de diferente?=É quadrada~É triangular~Tem dois lados diferentes~Não tem cor#Só ela e a do Vaticano são quadradas.",
+"Suécia: Que loja de móveis para montar nasceu na Suécia?=IKEA~Tok&Stok~Casas Bahia~Leroy Merlin#O nome junta as iniciais do fundador e do lugar onde ele cresceu.",
+"Suécia: Que prêmio famoso foi criado por um inventor sueco?=Prêmio Nobel~Oscar~Grammy~Bola de Ouro#Alfred Nobel também inventou a dinamite.",
+"Noruega: O que acontece no norte da Noruega durante o verão?=O sol não se põe~Neva todo dia~Fica sempre noite~Chove peixe#É o sol da meia-noite.",
+"Finlândia: Que cômodo quase toda casa finlandesa tem?=Sauna~Cinema~Capela~Adega#São mais de 3 milhões de saunas.",
+"Dinamarca: Que ilha enorme e gelada pertence ao Reino da Dinamarca?=Groenlândia~Islândia~Irlanda~Madagascar#É a maior ilha do mundo.",
+"Grécia: Que palavra e forma de governo nasceram em Atenas?=Democracia~Monarquia~Império~Ditadura#Demos quer dizer povo, em grego.",
+"Rússia: Quantos fusos horários a Rússia tem?=11~3~5~24#Quando é manhã numa ponta, já é noite na outra.",
+"Rússia: O que o Lago Baikal tem de especial?=É o mais fundo do mundo~É rosa~É o mais salgado~Fica num vulcão#Ele passa de 1.600 metros de profundidade.",
+"Países Baixos: O que boa parte do território holandês tem de curioso?=Fica abaixo do nível do mar~Fica no gelo~É deserto~É vulcão#Diques e bombas seguram a água.",
+"Bélgica: Que comida, chamada de francesa em inglês, os belgas dizem ter inventado?=Batata frita~Croissant~Crepe~Baguete#Lá, elas costumam vir com maionese.",
+"Irlanda: Que instrumento é símbolo da Irlanda?=Harpa~Violão~Tambor~Sanfona#A harpa aparece nas moedas de lá.",
+"Polônia: Que cientista polonesa ganhou dois prêmios Nobel?=Marie Curie~Ada Lovelace~Rosalind Franklin~Jane Goodall#Ela deu o nome do seu país ao elemento polônio.",
+"Islândia: O que não existe de forma comum na Islândia, para alegria de muita gente?=Mosquitos~Ovelhas~Cavalos~Chuva#O primeiro mosquito só foi visto lá em 2025.",
+"Turquia: Em que dois continentes fica a cidade de Istambul?=Europa e Ásia~África e Ásia~Europa e África~Ásia e Oceania#Dá para trocar de continente atravessando uma ponte.",
+"Japão: Quantas ilhas o Japão tem?=Milhares~Três~Dez~Cinquenta#Só as quatro maiores juntam quase toda a população.",
+"Japão: Que flor os japoneses festejam na primavera?=A da cerejeira~A rosa~O girassol~O cravo#A festa de olhar as flores se chama hanami.",
+"China: Quantos fusos horários oficiais a China usa?=1~2~5~9#O país todo segue a hora de Pequim.",
+"China: Qual destas invenções nasceu na China?=Papel~Telefone~Avião~Lâmpada#A pólvora e a bússola também são de lá.",
+"Coreia do Sul: Que série sul-coreana com jogos infantis virou febre mundial?=Round 6~La Casa de Papel~Dark~Stranger Things#O nome original quer dizer jogo da lula.",
+"Índia: Por que o Taj Mahal foi construído?=Em homenagem à esposa de um imperador~Para ser um hotel~Para guardar ouro~Para ser um banco#Ele levou cerca de 20 anos para ficar pronto.",
+"Índia: Como é chamada a indústria de cinema em hindi, na Índia?=Bollywood~Hollywood~Nollywood~Globo de Ouro#O nome junta Bombaim e Hollywood.",
+"Tailândia: O que o nome Tailândia costuma ser traduzido como?=Terra dos livres~Terra do arroz~Terra do sol~Terra dos elefantes#O país nunca foi colônia de europeus.",
+"Indonésia: Quantas ilhas tem a Indonésia, mais ou menos?=17 mil~200~1 mil~50#É o maior país formado só por ilhas.",
+"Austrália: O que a Grande Barreira de Corais tem de especial?=É o maior recife de corais do mundo~É um muro de pedra~Foi feita por robôs~É de água doce#São mais de 2 mil quilômetros.",
+"Nova Zelândia: Que saga do cinema foi filmada na Nova Zelândia?=O Senhor dos Anéis~Harry Potter~Star Wars~Velozes e Furiosos#A vila dos hobbits ainda pode ser visitada.",
+"Nova Zelândia: O que a Nova Zelândia fez antes de todos em 1893?=Deixou as mulheres votarem~Foi à Antártida~Sediou uma Copa~Inventou o avião#Foi o primeiro país a dar esse direito a todas elas.",
+"África do Sul: Que líder sul-africano ficou 27 anos preso e virou presidente?=Nelson Mandela~Barack Obama~Martin Luther King~Gandhi#Ele ajudou a acabar com o apartheid.",
+"África do Sul: Que país fica inteiro dentro da África do Sul?=Lesoto~Botsuana~Angola~Gabão#É um dos poucos países cercados por um só vizinho.",
+"Egito: Que rio cruza o Egito?=Nilo~Amazonas~Danúbio~Ganges#Quase toda a população mora perto dele.",
+"Egito: Como se chama a escrita antiga do Egito, feita de desenhos?=Hieróglifos~Emojis~Runas~Braile#Ela foi decifrada com a ajuda da Pedra de Roseta.",
+"Marrocos: O que o Marrocos conseguiu na Copa de 2022?=Ser o primeiro africano na semifinal~Ser campeão~Fazer 7 gols num jogo~Vencer sem goleiro#Eliminou a Espanha e Portugal.",
+"Cabo Verde: Que cantora cabo-verdiana ficou famosa cantando descalça?=Cesária Évora~Shakira~Adele~Amália Rodrigues#Ela era a rainha da morna, música de lá.",
+"Etiópia: Que fóssil famoso foi achado na Etiópia?=Lucy~Rex~Luzia~Sue#Ela viveu há mais de 3 milhões de anos.",
+"Haiti: O que o Haiti foi, em 1804?=O primeiro país criado por uma revolta de escravizados~O maior país do mundo~Uma colônia do Brasil~Sede da Olimpíada#Foi também a primeira república negra do mundo.",
+"Nicarágua: Que bicho do mar aparece, raro, na água doce do Lago Nicarágua?=Tubarão~Baleia~Polvo~Golfinho-rosa#É o tubarão-cabeça-chata, que sobe pelo rio.",
+"Tchéquia: Que robô de palavra nasceu num livro tcheco?=A própria palavra robô~Wi-Fi~Internet~Celular#Ela vem de robota, que quer dizer trabalho forçado.",
+"Hungria: Que brinquedo colorido de girar foi inventado por um húngaro?=Cubo mágico~Pião~Ioiô~Peteca#Ernő Rubik criou o cubo em 1974.",
+"Romênia: Que personagem de terror é ligado à Transilvânia, na Romênia?=Drácula~Frankenstein~Múmia~Lobisomem#O livro é do irlandês Bram Stoker.",
+"Vaticano: Quem governa o Vaticano?=O papa~Um rei~Um primeiro-ministro italiano~Uma rainha#Quem protege o papa é a Guarda Suíça.",
+"Mônaco: Que corrida famosa passa pelas ruas de Mônaco?=Fórmula 1~Rali Dakar~São Silvestre~Volta da França#Ayrton Senna venceu lá seis vezes.",
+"Estônia: Que aplicativo de chamadas de vídeo foi criado na Estônia?=Skype~TikTok~Instagram~Uber#O Skype foi encerrado em 2025.",
+"Líbano: Que árvore aparece na bandeira do Líbano?=Cedro~Palmeira~Oliveira~Pinheiro#Ela é o símbolo do país há séculos.",
+"Emirados Árabes Unidos: O que o Burj Khalifa, em Dubai, tem de especial?=É o prédio mais alto do mundo~É o mais antigo~É de gelo~Fica embaixo do mar#São 828 metros de altura.",
+"Catar: O que o Catar recebeu em 2022?=A Copa do Mundo~A Olimpíada~A Expo~O Rock in Rio#Foi a primeira Copa no Oriente Médio.",
+"Mongólia: Que conquistador famoso era mongol?=Gengis Khan~Napoleão~Alexandre, o Grande~Júlio César#O império dele foi o maior de terras seguidas da história.",
+"Singapura: O que é proibido vender em Singapura desde 1992?=A maioria dos chicletes~Sorvete~Sapatos~Bicicletas#A ideia era manter as ruas limpas.",
+"Camboja: O que aparece na bandeira do Camboja?=Um templo~Um elefante~Um barco~Um dragão#É Angkor Wat, um dos maiores templos do mundo.",
+"Malásia: Que filme de ação mostrou as Torres Petronas em 1999?=Armadilha~Titanic~Matrix~Gladiador#Elas já foram os prédios mais altos do mundo.",
+"Tanzânia: Que montanha, a mais alta da África, fica na Tanzânia?=Kilimanjaro~Everest~Aconcágua~Vesúvio#Ela tem quase 5.900 metros.",
+"Ruanda: Que animal as pessoas vão ver nas montanhas de Ruanda?=Gorila~Panda~Tigre~Canguru#Todo ano há uma festa para dar nome aos filhotes.",
+"Sudão: O que o Sudão tem em maior número que o Egito?=Pirâmides~Pessoas~Praias~Estádios#São mais de 200, menores que as egípcias.",
+"Guiné-Bissau: Que país colonizou a Guiné-Bissau?=Portugal~Espanha~Itália~Alemanha#Por isso o português é a língua oficial.",
+"Timor-Leste: Que língua do Timor-Leste também é a nossa?=Português~Espanhol~Francês~Italiano#Ela é oficial junto com o tétum.",
+"Papua-Nova Guiné: O que a Papua-Nova Guiné tem mais que qualquer país?=Línguas diferentes~Pirâmides~Castelos~Neve#São mais de 800 línguas.",
+"Filipinas: Que serviço de táxi coletivo colorido é símbolo das Filipinas?=Jeepney~Metrô~Bonde~Trenó#Os primeiros eram jipes que sobraram da guerra.",
+"Botsuana: Que animal enorme existe em Botsuana mais do que em qualquer país?=Elefante~Baleia~Urso~Alce#São mais de 130 mil elefantes.",
+"Bahamas: Que animal nada com os turistas numa praia das Bahamas?=Porco~Cavalo~Gato~Galinha#Eles vivem numa ilha e adoram turistas com comida.",
+"Paquistão: Que montanha, a segunda mais alta do mundo, fica na fronteira do Paquistão?=K2~Everest~Fuji~Mont Blanc#Ela fica entre o Paquistão e a China.",
+"Cazaquistão: O que decola do Cazaquistão desde os anos 1950?=Foguetes~Balões de São João~Zepelins~Discos voadores#Yuri Gagarin, o primeiro homem no espaço, saiu de lá.",
+"Tonga: Quem carregou a bandeira de Tonga sem camisa e com óleo no corpo nas Olimpíadas?=Pita Taufatofua~Usain Bolt~The Rock~Jason Momoa#Ele estreou no Rio, em 2016."],"d":["Antígua e Barbuda: Quantas praias Antígua diz ter?=365, uma para cada dia do ano~12, uma para cada mês~7~52#É a propaganda oficial da ilha.",
+"Belize: O que é o Grande Buraco Azul de Belize?=Um buraco circular no fundo do mar~Um cânion~Uma mina de safira~Um estádio#Ele tem cerca de 300 metros de largura.",
+"Dominica: Que cor rara aparece na bandeira da Dominica, no papagaio?=Roxo~Rosa-choque~Dourado~Cinza#Quase nenhum país tem roxo na bandeira.",
+"Granada: Que tempero aparece na bandeira de Granada?=Noz-moscada~Canela~Pimenta~Cravo#O país é conhecido como ilha das especiarias.",
+"Santa Lúcia: O que Santa Lúcia tem de raro no nome?=Homenageia uma mulher~Tem três línguas~É um número~É um palíndromo#É um dos raros países com nome de mulher.",
+"São Cristóvão e Névis: O que São Cristóvão e Névis é entre os países da América?=O menor em tamanho~O mais populoso~O mais frio~O mais antigo#São só 261 quilômetros quadrados.",
+"São Vicente e Granadinas: Que franquia de cinema foi filmada em São Vicente?=Piratas do Caribe~Jurassic Park~James Bond~Indiana Jones#O porto de Port Royal foi montado lá.",
+"Andorra: Quem são os dois chefes de Estado de Andorra?=O presidente da França e um bispo espanhol~Dois reis irmãos~O papa e o rei da Espanha~Dois generais#Eles são chamados de copríncipes.",
+"Belarus: Que animal da floresta de Białowieża é símbolo de Belarus?=Bisão-europeu~Lince~Lobo~Urso-pardo#Ele quase sumiu no começo do século 20.",
+"Bósnia e Herzegovina: Que fato em Sarajevo, em 1914, levou à Primeira Guerra Mundial?=O assassinato de Francisco Ferdinando~A queda de um muro~A invasão de Paris~O naufrágio do Titanic#Ele era o herdeiro do trono da Áustria-Hungria.",
+"Liechtenstein: O que aconteceu com Liechtenstein nas Olimpíadas de 1936?=Descobriu que sua bandeira era igual à do Haiti~Ganhou todas as provas~Foi expulso~Chegou um ano atrasado#Depois disso, ganhou uma coroa na bandeira.",
+"Liechtenstein: O que Liechtenstein tem em comum só com o Uzbequistão?=É cercado só por países sem mar~Não tem rios~Tem dois reis~Fala latim#É o que se chama de duplamente sem litoral.",
+"Macedônia do Norte: Que religiosa famosa nasceu em Escópia?=Madre Teresa~Joana d'Arc~Irmã Dulce~Santa Clara#Ela era de família albanesa e trabalhou na Índia.",
+"Macedônia do Norte: Por que o país passou a se chamar Macedônia do Norte?=Por um acordo com a Grécia~Por uma guerra~Por erro no mapa~Por votação na internet#A Grécia tem uma região chamada Macedônia.",
+"Moldávia: Que recorde a adega de Mileștii Mici tem?=Maior coleção de vinhos do mundo~Vinho mais caro~Menor adega~Vinho mais antigo#Os túneis passam de 200 quilômetros.",
+"Montenegro: O que o nome Montenegro quer dizer?=Montanha negra~Monte de neve~Rio negro~Terra alta#Em montenegrino, é Crna Gora.",
+"San Marino: O que San Marino diz ser?=A república mais antiga do mundo~O país mais novo da Europa~O maior reino~A primeira democracia#A tradição conta que foi fundada no ano 301.",
+"Azerbaijão: Que apelido o Azerbaijão tem por causa do gás que queima no chão?=Terra do Fogo~Terra do Sol~Terra do Ferro~Terra das Sombras#Uma encosta perto de Baku queima há décadas.",
+"Bahrein: O que liga o Bahrein à Arábia Saudita?=Uma ponte de 25 quilômetros~Um túnel de trem~Um teleférico~Um deserto#É a Calçada do Rei Fahd.",
+"Brunei: O que é famoso no palácio do sultão de Brunei?=Ter mais de 1.700 cômodos~Ser de gelo~Ficar embaixo da terra~Ser o menor do mundo#É a maior residência oficial do mundo.",
+"Butão: O que o Butão mede para saber se o país vai bem?=A Felicidade Interna Bruta~O número de dragões~A altura dos reis~O peso do arroz#A ideia veio de um rei, nos anos 1970.",
+"Butão: Que animal aparece na bandeira do Butão?=Dragão~Leão~Elefante~Iaque#O país se chama de terra do dragão-trovão.",
+"Iêmen: Que bebida saía do porto de Moca, no Iêmen?=Café~Chá~Vinho~Chocolate#O café mocha tem esse nome por causa do porto.",
+"Kuwait: Que recorde a moeda do Kuwait tem?=É a mais valorizada do mundo~É a mais antiga~É a maior em tamanho~É de madeira#Um dinar vale mais de 3 dólares.",
+"Laos: Que recorde triste o Laos tem?=É o país mais bombardeado por habitante~É o mais quente~É o mais chuvoso~É o que mais mudou de nome#Foi durante a Guerra do Vietnã.",
+"Maldivas: Que recorde as Maldivas têm?=É o país mais plano e baixo do mundo~É o mais frio~É o mais montanhoso~É o mais populoso#A altura média é de cerca de 1,5 metro.",
+"Mianmar: Como o Mianmar se chamava em português?=Birmânia~Ceilão~Sião~Pérsia#Ceilão é o Sri Lanka e Sião é a Tailândia.",
+"Omã: Que produto perfumado Omã vende desde a Antiguidade?=Olíbano~Lavanda~Baunilha~Sândalo#É a resina do incenso levado pelos Reis Magos.",
+"Quirguistão: O que está no centro da bandeira do Quirguistão?=O teto de uma tenda~Uma roda de carroça~Uma laranja~Uma moeda#A tenda dos nômades se chama yurt.",
+"Tajiquistão: O que cobre mais de 90% do Tajiquistão?=Montanhas~Desertos~Lagos~Cidades#A cordilheira do Pamir é o teto do mundo.",
+"Turcomenistão: O que é a Porta do Inferno, no Turcomenistão?=Uma cratera de gás em chamas~Um vulcão~Um portão de ferro~Uma prisão#Ela queima desde os anos 1970.",
+"Turcomenistão: O que aparece na bandeira do Turcomenistão?=Desenhos de tapetes~Um camelo~Um violino~Uma tenda#Os tapetes feitos à mão são o orgulho do país.",
+"Uzbequistão: Que rota de comércio passava por Samarcanda?=Rota da Seda~Rota do Sal~Caminho do Ouro~Rota 66#Ela ligava a China ao Mediterrâneo.",
+"Benim: Que religião nasceu na região do Benim?=Vodum~Budismo~Xintoísmo~Judaísmo#Há até um feriado nacional para ela.",
+"Burquina Fasso: O que o nome Burquina Fasso quer dizer?=Terra das pessoas honestas~Terra do ouro~Rio grande~Montanha do leão#Antes, o país se chamava Alto Volta.",
+"Burundi: Que lago enorme banha o Burundi?=Tanganica~Titicaca~Baikal~Ontário#É o segundo lago mais fundo do mundo.",
+"Chade: Com que bandeira a do Chade é quase idêntica?=Romênia~Itália~Alemanha~Japão#Só muda um pouquinho o tom do azul.",
+"Comores: Que peixe tido como extinto vive no mar de Comores?=Celacanto~Megalodonte~Piranha~Esturjão#Achavam que ele tinha sumido com os dinossauros.",
+"Congo: Que cidade fica de frente para Brazzaville, do outro lado do rio?=Kinshasa~Luanda~Lagos~Nairóbi#São duas capitais que se enxergam.",
+"Djibuti: Que recorde o Lago Assal, no Djibuti, tem?=É o ponto mais baixo da África~É o maior lago do mundo~É o mais frio~É o mais alto#Fica mais de 150 metros abaixo do nível do mar.",
+"Eritreia: De que país europeu a Eritreia foi colônia?=Itália~Portugal~Espanha~Bélgica#Por isso Asmara tem prédios e cafés italianos.",
+"Essuatíni: Como Essuatíni se chamava até 2018?=Suazilândia~Rodésia~Zaire~Daomé#O rei mudou o nome nos 50 anos de independência.",
+"Gabão: O que cobre quase 90% do Gabão?=Floresta~Areia~Gelo~Plantação de café#É um dos países com mais floresta do mundo.",
+"Gâmbia: O que a Gâmbia é no continente africano?=O menor país continental~O maior país~O mais alto~O mais frio#Ela acompanha as margens de um rio.",
+"Guiné: Que minério, usado para fazer alumínio, a Guiné tem de sobra?=Bauxita~Ferro~Ouro~Sal#Ela tem as maiores reservas do mundo.",
+"Lesoto: O que o Lesoto tem que nenhum outro país tem?=Todo o território acima de mil metros~Três capitais~Duas bandeiras~Um vulcão em cada cidade#Ele é chamado de reino no céu.",
+"Libéria: Com que bandeira a da Libéria se parece?=Estados Unidos~França~Japão~Canadá#O país foi fundado por negros libertos vindos dos Estados Unidos.",
+"Malaui: Que recorde o Lago Malaui tem?=É o lago com mais espécies de peixe~É o mais salgado~É o mais fundo~É o mais quente#A maioria não existe em outro lugar.",
+"Mauritânia: O que há de famoso no trem de minério da Mauritânia?=Tem mais de 2 quilômetros~Anda na água~É movido a vela~Só tem um vagão#É um dos trens mais compridos do mundo.",
+"Maurício: Que ave extinta vivia na ilha Maurício?=Dodô~Arara-azul~Moa~Pinguim-gigante#Ela não voava e sumiu no século 17.",
+"Níger: Que metal usado em energia nuclear o Níger vende?=Urânio~Cobre~Prata~Lítio#O país é um dos grandes produtores do mundo.",
+"República Centro-Africana: O que a bandeira da República Centro-Africana une?=Cores da França e cores africanas~Dois animais~Três religiões~Dois idiomas#A faixa vermelha cruza todas as outras.",
+"Seicheles: O que é o coco-do-mar das Seicheles?=A maior semente do mundo~Um peixe redondo~Um barco~Um bolo#Ela pode passar de 20 quilos.",
+"Serra Leoa: Que pedra preciosa deu título a um filme sobre Serra Leoa?=Diamante~Esmeralda~Rubi~Safira#É Diamante de Sangue, com Leonardo DiCaprio.",
+"Somália: Que recorde a Somália tem na África continental?=O maior litoral~A menor população~A maior montanha~O maior lago#São mais de 3 mil quilômetros de costa.",
+"Sudão do Sul: O que o Sudão do Sul é?=O país mais novo reconhecido pela ONU~O mais antigo da África~O menor da África~O único sem rios#Ele ficou independente em 2011.",
+"Togo: Que ex-atacante do Arsenal e do Real Madrid é do Togo?=Emmanuel Adebayor~Didier Drogba~Samuel Eto'o~George Weah#Drogba é da Costa do Marfim e Eto'o, de Camarões.",
+"Zâmbia: Que cachoeira enorme a Zâmbia divide com o Zimbábue?=Cataratas de Vitória~Cataratas do Niágara~Salto Ángel~Cataratas do Iguaçu#O nome local quer dizer fumaça que troveja.",
+"Ilhas Marshall: O que virou nome de roupa depois dos testes no atol de Bikini?=O biquíni~O maiô~A bermuda~A sunga#A roupa foi lançada em 1946, dias depois do primeiro teste.",
+"Ilhas Salomão: De que personagem bíblico vem o nome das Ilhas Salomão?=Um rei famoso pela riqueza~Um profeta engolido pela baleia~O construtor da arca~Um gigante#Os espanhóis achavam que ali havia ouro.",
+"Kiribati: O que Kiribati tem de único no mapa?=Fica nos quatro hemisférios~Fica no Polo Sul~Não tem ilhas~Tem dois oceanos#As ilhas se espalham pelo Equador e pelo meridiano de 180 graus.",
+"Micronésia: O que o nome Micronésia quer dizer?=Pequenas ilhas~Muitas ilhas~Ilhas negras~Ilhas do sul#Polinésia quer dizer muitas ilhas.",
+"Micronésia: O que servia de dinheiro na ilha de Yap?=Rodas gigantes de pedra~Conchas de ouro~Penas~Cocos#Algumas pesam toneladas e nem saem do lugar.",
+"Nauru: O que Nauru não tem?=Uma capital oficial~Praia~Bandeira~Presidente#O governo funciona no distrito de Yaren.",
+"Palau: O que Palau criou em 2009?=O primeiro santuário de tubarões~A primeira moeda digital~O maior aquário~Uma cidade submersa#A pesca de tubarões foi proibida em todo o mar do país.",
+"Tuvalu: Com o que Tuvalu ganha dinheiro na internet?=Com o final de site .tv~Com jogos~Com vídeos de coco~Com aluguel de nuvens#Sites de televisão pagam para usar o .tv.",
+"Vanuatu: Que esporte radical foi inspirado num ritual de Vanuatu?=Bungee jump~Surfe~Paraquedismo~Rapel#Os homens pulam de torres com cipós nos pés.",
+"Vaticano: Que idioma aparece no caixa eletrônico do Banco do Vaticano?=Latim~Aramaico~Hebraico~Esperanto#É um dos poucos lugares que ainda usam latim no dia a dia.",
+"Sri Lanka: O que há de curioso na bandeira do Sri Lanka?=Um leão segurando uma espada~Um elefante dançando~Uma xícara de chá~Um barco#O leão é símbolo de antigos reis.",
+"Moçambique: Que arma moderna aparece na bandeira de Moçambique?=Um fuzil AK-47~Um tanque~Um canhão~Uma granada#Ela está junto de um livro e de uma enxada."]};
+var CONTINENTES = ['América', 'Europa', 'África', 'Ásia', 'Oceania'];
+var GEO_OI = { espanhol: 'Hola', inglês: 'Hello', francês: 'Bonjour', italiano: 'Ciao', alemão: 'Hallo', japonês: 'Konnichiwa', mandarim: 'Ni hao', coreano: 'Annyeong', hindi: 'Namastê', árabe: 'Salam', russo: 'Privet', grego: 'Yassou', turco: 'Merhaba', sueco: 'Hej', tailandês: 'Sawasdee', vietnamita: 'Xin chào', polonês: 'Cześć', suaíli: 'Jambo', holandês: 'Hoi', nepalês: 'Namaste', indonésio: 'Halo', finlandês: 'Moi', islandês: 'Halló', croata: 'Bok', ucraniano: 'Pryvit' };
+var GEO = (function () {
+  var P = PAISES.map(function (x) {
+    x = x.split('|'); function l(k) { return x[k] ? x[k].split(',') : []; }
+    return { r: x[0], de: x[1], ct: x[2], n: x[3], cap: x[4], gen: x[5], lin: l(6), moe: x[7], tld: x[8], viz: l(9), pop: +x[10], tam: +x[11], cid: l(12), com: l(13), lug: l(14), cor: l(15), des: x[16], bic: x[17], u: x[18] };
+  }), V = P.filter(function (p) { return p.n !== '-'; }), POR = {};
+  P.forEach(function (p, i) { p.i = i; POR[p.r] = p; });
+  // Um país não aparece como alternativa errada quando a resposta poderia ser discutida.
+  var IGUAIS = ['Chade,Romênia', 'Indonésia,Mônaco', 'Indonésia,Polônia', 'Mônaco,Polônia', 'Irlanda,Costa do Marfim', 'Países Baixos,Luxemburgo', 'Senegal,Mali', 'Guiné,Mali'];
+  var QUASE = ['Austrália,Nova Zelândia', 'Colômbia,Equador', 'Colômbia,Venezuela', 'Equador,Venezuela', 'Noruega,Islândia', 'Senegal,Camarões', 'Senegal,Gana', 'Austrália,Fiji', 'Nova Zelândia,Fiji'];
+  var DOIS = { 'Rússia': 'Ásia', 'Turquia': 'Europa', 'Egito': 'Ásia', 'Cazaquistão': 'Europa', 'Geórgia': 'Europa', 'Armênia': 'Europa', 'Azerbaijão': 'Europa', 'Chipre': 'Ásia', 'Indonésia': 'Oceania', 'Timor-Leste': 'Oceania', 'Papua-Nova Guiné': 'Ásia' };
+  var SEM_MAR = 'Bolívia,Paraguai,Suíça,Áustria,Tchéquia,Hungria,Eslováquia,Sérvia,Luxemburgo,Andorra,Liechtenstein,San Marino,Vaticano,Macedônia do Norte,Moldávia,Belarus,Nepal,Butão,Laos,Mongólia,Quirguistão,Tajiquistão,Uzbequistão,Armênia,Etiópia,Uganda,Ruanda,Burundi,Sudão do Sul,República Centro-Africana,Chade,Níger,Mali,Burquina Fasso,Zâmbia,Zimbábue,Malaui,Botsuana,Lesoto,Essuatíni'.split(',');
+  var MAR_DUVIDA = 'Cazaquistão,Azerbaijão,Turcomenistão'.split(',');
+  var CONTA_DUVIDA = 'Egito,Jordânia,Síria,Líbano,Espanha,Marrocos,França,Reino Unido,Dinamarca,Canadá,Países Baixos,Chipre,Sérvia,Albânia,Macedônia do Norte,Montenegro,Cuba,Guiné Equatorial,Mauritânia,Argélia'.split(',');
+  // Nomes que existem em mais de um lugar, ou comidas de mais de um país: não servem de alternativa errada.
+  var AMBIGUO = 'Córdoba,Valência,Trinidad,Granada,León,Santa Ana,San Miguel,Liberia,Santiago,Cartagena,Santa Maria,David,Colón,Salto,La Romana,San Fernando,Vitória,Brest,Trípoli,Guadalajara,Concepción,Trujillo,Cuenca,Barcelona,Santo António,Livingstone,San Ignacio,Antigua,Mérida,Manchester,Santiago de Cuba,Portsmouth,Charlestown,Freeport,Feijoada,Churros,Samosa,Kibe,Tabule,Torta de carne com queijo,Peixe hilsa,Hambúrguer,Xarope de bordo,Doubles,Santa Cruz de la Sierra,La Paz ou Sucre,Jacarta,São Tomé,Georgetown,Kingston,Kingstown,San José,Mingau'.split(',');
+  var BRASAO = 'Portugal,México,Paraguai,Egito,Equador,Croácia,Fiji,Quênia,Moçambique,Angola'.split(','); // brasões com cores miúdas
+  var TAMBEM = { 'Andorra': 'espanhol', 'Marrocos': 'espanhol', 'Namíbia': 'alemão', 'Maurício': 'hindi', 'Trinidad e Tobago': 'hindi', 'Guiana': 'hindi', 'Suriname': 'hindi,indonésio', 'Canadá': 'mandarim,punjabi,árabe', 'Austrália': 'mandarim,árabe,italiano,grego', 'Estados Unidos': 'mandarim', 'Reino Unido': 'punjabi,polonês', 'França': 'árabe', 'Alemanha': 'turco', 'Suécia': 'árabe', 'Belize': 'alemão', 'Nova Zelândia': 'mandarim' }; // línguas não oficiais, mas comuns
+  function em(p) { return { 'do': 'no', da: 'na', dos: 'nos', das: 'nas', de: 'em' }[p.de] + ' ' + p.r; }
+  function de(p) { return p.de + ' ' + p.r; }
+  function par(l, a, b) { return l.some(function (x) { return x === a + ',' + b || x === b + ',' + a; }); }
+  function alta(x) { return x.charAt(0).toUpperCase() + x.slice(1); }
+  function de1(l) { return l[Math.floor(Math.random() * l.length)]; }
+  function junta(l, campo) { var o = []; l.forEach(function (p) { [].concat(p[campo]).forEach(function (x) { if (x && o.indexOf(x) < 0 && AMBIGUO.indexOf(x) < 0) o.push(x); }); }); return o; }
+  function nivelDe(n) { return V.filter(function (p) { return n === 'f' ? p.n === 'f' : n === 'm' ? p.n !== 'd' : p.n !== 'f'; }); }
+  function monta(q, certa, erradas, n, k) { // erradas já sem a certa
+    var w = mistura(erradas.filter(function (x, i, l) { return x !== certa && l.indexOf(x) === i; })).slice(0, OPCOES[n] - 1), op = mistura([certa].concat(w));
+    return { q: q, op: op, ok: op.indexOf(certa), k: k || '' };
+  }
+  function longe(p, n) { return nivelDe(n).filter(function (x) { return x.ct !== p.ct; }); }
+  function perto(p, n) { return nivelDe(n).filter(function (x) { return x.ct === p.ct && x !== p; }); }
+
+  // As três primeiras perguntas. No Médio e no Difícil, as alternativas são do mesmo continente e uma cidade famosa do país tenta confundir.
+  function etapa(i, k, n) {
+    var p = P[i], l, w;
+    if (k === 1) return monta('Em que continente fica o país desta bandeira?', p.ct, CONTINENTES.filter(function (c) { return c !== DOIS[p.r]; }), n);
+    function serve(x) { return x !== p && !par(IGUAIS, x.r, p.r) && (n === 'd' || !par(QUASE, x.r, p.r)); }
+    l = (n === 'f' ? nivelDe(n) : perto(p, n)).filter(serve); if (l.length < 3) l = l.concat(mistura(longe(p, n).filter(serve)).slice(0, 3 - l.length));
+    if (k === 2) return monta('De que país é esta bandeira?', p.r, l.map(function (x) { return x.r; }), n);
+    w = mistura(l.map(function (x) { return x.cap; }).filter(function (x) { return x !== 'La Paz ou Sucre'; })).slice(0, OPCOES[n] - 1);
+    if (n !== 'f' && p.cid.length && ['Bolívia', 'Sri Lanka', 'África do Sul'].indexOf(p.r) < 0) w[0] = p.cid[0];
+    return monta('Qual é a capital ' + de(p) + '?', p.cap, w, n);
+  }
+
+  // Curiosidades: [tipo, valor]. As escritas à mão (GEO_MAO) entram com o tipo 'mao'.
+  var L = {};
+  ['f', 'm', 'd'].forEach(function (n) {
+    var l = L[n] = [];
+    GEO_MAO[n].forEach(function (x) { var a = x.indexOf(': '), p = POR[x.slice(0, a)], b, c; x = x.slice(a + 2); b = x.indexOf('='); c = x.lastIndexOf('#'); l.push({ p: p.i, t: 'mao', q: x.slice(0, b), w: x.slice(b + 1, c).split('~'), k: x.slice(c + 1) }); });
+    nivelDe(n).forEach(function (p) {
+      function b(t, v) { l.push({ p: p.i, t: t, v: v }); }
+      p.com.forEach(function (x) { b('com', x); }); p.lug.forEach(function (x) { b('lug', x); }); p.cid.forEach(function (x) { b('cid', x); });
+      if (p.lin[0] !== 'português' || n === 'f') b('lin', p.lin[0]);
+      if (p.pop) b('pop'); if (p.tam) b('tam');
+      if (n === 'f') {
+        b('gen', p.gen); b('ct'); if (GEO_OI[p.lin[0]]) b('oi', GEO_OI[p.lin[0]]); if (p.cor.length < 5 && p.r !== 'Espanha') b('cor'); if (p.des) b('des', p.des); if (p.bic) b('bic', p.bic);
+      } else {
+        if (p.viz.length) p.viz.forEach(function (x) { b('viz', x); });
+        if (p.r !== 'Zimbábue') b('moe', p.moe); b('tld', '.' + p.tld);
+        if (MAR_DUVIDA.indexOf(p.r) < 0) b('mar');
+        if (n === 'd' && p.viz.length > 1 && CONTA_DUVIDA.indexOf(p.r) < 0) b('conta', p.viz.length);
+      }
+    });
+  });
+  function maior(p, n, campo, q, k) { // o maior precisa ganhar com folga
+    var l = nivelDe(n).filter(function (x) { return x !== p && x[campo]; }), i, o;
+    for (i = 0; i < 400; i++) {
+      o = [p].concat(mistura(l.slice()).slice(0, OPCOES[n] - 1)).sort(function (a, b) { return b[campo] - a[campo]; });
+      if (o[0][campo] > o[1][campo] * 1.5 && (o[0] !== p || i % 3 === 0) && (n === 'f' || i > 200 || o[1][campo] * 12 > o[0][campo])) break;
+    }
+    return monta(q, o[0].r, o.slice(1).map(function (x) { return x.r; }), n, k(o[0]));
+  }
+  function numero(x) { return x >= 1000 ? (Math.round(x / 100) / 10 + ' bilhão').replace('.', ',') : x >= 2 ? Math.round(x) + ' milhões' : x >= 1 ? 'mais de 1 milhão' : Math.round(x * 1000) + ' mil'; }
+  function curiosidade(c, n) {
+    var p = P[c.p], v = c.v, l;
+    if (c.t === 'mao') return monta(c.q, c.w[0], c.w.slice(1), n, c.k);
+    if (c.t === 'com') return monta('Que comida é típica ' + de(p) + '?', v, junta(longe(p, n), 'com').concat(n === 'f' && Math.random() < .4 ? ['Sopa de meia'] : []), n);
+    if (c.t === 'lug') return monta('Qual destes lugares fica ' + em(p) + '?', v, junta(longe(p, n), 'lug'), n);
+    if (c.t === 'cid') return monta('Qual destas cidades fica ' + em(p) + '?', v, junta(n === 'd' && perto(p, n).length > 6 ? perto(p, n) : longe(p, n), 'cid').filter(function (x) { return p.cid.indexOf(x) < 0; }), n);
+    if (c.t === 'lin') return monta('Que língua muita gente fala ' + em(p) + '?', alta(v), junta(longe(p, n), 'lin').filter(function (x) { return p.lin.indexOf(x) < 0 && (TAMBEM[p.r] || '').split(',').indexOf(x) < 0 && (n !== 'f' || /^(japonês|português|espanhol|italiano|alemão|mandarim|russo|árabe|grego|coreano|turco)$/.test(x)) && x !== 'inglês' && x !== 'francês' && !(x === 'russo' && p.ct !== 'América') && !(x === 'português' && p.ct !== 'Oceania'); }).map(alta), n, p.lin.length > 1 ? 'Também se fala ' + p.lin.slice(1).join(' e ') + '.' : '');
+    if (c.t === 'gen') return monta('Como se chama quem nasce ' + em(p) + '?', alta(v), nivelDe('f').map(function (x) { return alta(x.gen); }), n);
+    if (c.t === 'oi') return monta('Como muita gente diz “oi” ' + em(p) + '?', v, Object.keys(GEO_OI).map(function (x) { return p.lin.indexOf(x) >= 0 ? v : GEO_OI[x]; }).filter(function (x) { return x.toLowerCase().slice(0, 5) !== v.toLowerCase().slice(0, 5) && !/^H/.test(x + v) && !(/^Namast/.test(x) && /^Namast/.test(v)); }), n);
+    if (c.t === 'cor') return monta('Qual destas cores NÃO aparece na bandeira?', alta(de1((BRASAO.indexOf(p.r) >= 0 ? ['rosa'] : ['verde', 'amarelo', 'azul', 'vermelho', 'branco', 'preto', 'rosa', 'roxo']).filter(function (x) { return p.cor.indexOf(x) < 0; }))), p.cor.length > 1 ? p.cor.map(alta) : [], n);
+    if (c.t === 'des') return monta('O que aparece na bandeira ' + de(p) + '?', v, ['Uma folha', 'Um livro', 'Uma cruz', 'Uma espada', 'Uma roda', 'Um elefante', 'Um peixe', 'Um sorvete', 'Uma bola'].filter(function (x) { return !(v === 'Cruzes' && x === 'Uma cruz') && !(v === 'Um escudo' || v === 'Estrelas' || p.r === 'Angola') || /folha|elefante|peixe|sorvete|bola|livro/.test(x) && !(p.r === 'Fiji'); }).concat(p.r === 'Fiji' ? ['Um sorvete', 'Um elefante'] : []), n);
+    if (c.t === 'bic') return monta('Que animal é símbolo ' + de(p) + '?', v, ['Galinha', 'Pinguim', 'Girafa', 'Golfinho', 'Jacaré', 'Coelho'], n);
+    if (c.t === 'ct') { l = perto(p, n).filter(function (x) { return !DOIS[x.r]; }); return monta('Qual destes países também fica na ' + p.ct + '?', de1(l).r, longe(p, n).filter(function (x) { return !DOIS[x.r]; }).map(function (x) { return x.r; }), n); }
+    if (c.t === 'viz') return monta('Qual destes países faz fronteira com ' + ({ 'do': 'o ', da: 'a ', dos: 'os ', das: 'as ', de: '' }[p.de]) + p.r + '?', v, perto(p, n).filter(function (x) { return p.viz.indexOf(x.r) < 0; }).map(function (x) { return x.r; }), n, p.viz.length > 1 ? '' : 'É o único vizinho por terra.');
+    if (c.t === 'moe') return monta('Que dinheiro se usa ' + em(p) + '?', v, junta(nivelDe(n), 'moe').filter(function (x) { return !(p.r === 'Panamá' && x === 'Dólar') && !(/^R[úu]pia/i.test(x) && /^R[úu]pia/i.test(v)) && !(/^Ria|^Riy/.test(x) && /^Ria|^Riy/.test(v)); }), n);
+    if (c.t === 'tld') return monta('Como terminam os sites ' + de(p) + '?', v, nivelDe(n).map(function (x) { return '.' + x.tld; }).sort(function (a, b) { return (b.charAt(1) === v.charAt(1)) - (a.charAt(1) === v.charAt(1)); }).slice(0, 9), n);
+    if (c.t === 'mar') {
+      var seco = SEM_MAR.indexOf(p.r) >= 0, com = nivelDe(n).filter(function (x) { return x !== p && SEM_MAR.indexOf(x.r) < 0 && MAR_DUVIDA.indexOf(x.r) < 0; }).map(function (x) { return x.r; });
+      if (seco) return monta('Qual destes países não tem praia no mar?', p.r, com, n);
+      return monta('Qual destes países não tem praia no mar?', de1(nivelDe(n).filter(function (x) { return SEM_MAR.indexOf(x.r) >= 0; })).r, [p.r].concat(mistura(com).slice(0, OPCOES[n] - 2)), n);
+    }
+    if (c.t === 'conta') return monta('Com quantos países ' + ({ 'do': 'o ', da: 'a ', dos: 'os ', das: 'as ', de: '' }[p.de]) + p.r + (p.de === 'dos' || p.de === 'das' ? ' fazem' : ' faz') + ' fronteira?', String(v), [v - 1, v + 1, v + 2, v + 3, v > 3 ? v - 2 : v + 4].map(String), n, 'Os vizinhos: ' + p.viz.join(', ') + '.');
+    if (c.t === 'pop') return maior(p, n, 'pop', 'Qual destes países tem mais gente?', function (x) { return 'São cerca de ' + numero(x.pop) + (x.pop >= 1 ? ' de' : '') + ' pessoas ' + em(x) + '.'; });
+    return maior(p, n, 'tam', 'Qual destes países é o maior em tamanho?', function () { return ''; });
+  }
+  return { paises: P, lista: L, etapa: etapa, curiosidade: curiosidade, de: de, nivelDe: nivelDe };
+})();
+PALAVRAS.geo = GEO.lista;

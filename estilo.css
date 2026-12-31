@@ -260,3 +260,24 @@ header>b{margin-right:1.4rem;font-weight:800}
 .j-quiz .sub{margin:.3rem 0}.curio:empty{display:none}
 .op span{overflow-wrap:break-word;word-wrap:break-word}.tv .j-quiz header{margin-bottom:.2rem}
 .tv .ops.tres .op{min-height:5.4rem;margin:.35rem .7rem;padding-top:.2rem;padding-bottom:.2rem;font-size:2.8rem}.ops.tres{margin-top:1rem}.tv .ops.tres .op b{width:4.2rem;height:4.2rem;line-height:4.5rem;font-size:2.6rem}
+
+/* Volta ao Mundo */
+.j-geo{--fundo:#23357f;--luz:#3a51ad;--texto:#fff}
+.tv .fila .j-geo{background:#b9c8ff}
+.tv .fila button{margin:0 .3rem;padding:.6rem .2rem;font-size:1.5rem}.fila{margin:0 -.3rem}
+.trilha{display:flex;list-style:none;margin:0 -.5rem 1rem;padding:0}
+.trilha li{flex:1;margin:0 .5rem;padding:.35rem 1.4rem;border-radius:1.2rem;background:var(--luz);font-size:2rem;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+.trilha .agora{background:#ffd23f;color:var(--tinta)}.trilha .fez{background:#0b7a40;color:#fff}.trilha .nao{background:transparent;box-shadow:inset 0 0 0 .25rem var(--luz)}
+.mundo{display:flex;align-items:center}
+.mundo>div{flex:1}
+.mundo .pano{flex:none;width:25rem;height:15.6rem;background:#fff;border-radius:1.4rem;padding:.8rem;margin-right:2.6rem}
+.pano i{display:block;width:100%;height:100%;background:center/contain no-repeat}
+.j-geo .ops{margin-top:.6rem}
+.tv .j-geo .ops .op,.j-geo .ops .op{color:var(--tinta)}
+.tv .ops .op.boa{color:#fff}
+.j-geo .sub{margin:.2rem 0}.j-geo .rel{margin-top:.6rem}.j-geo .rel>b{font-size:5.2rem;min-width:8rem}
+.tv.tv .j-geo .ops .op,.tv .j-geo .ops .op{min-height:6rem;margin:.45rem .7rem}
+.tv .j-geo .ops.tres .op{width:calc(33.33% - 1.4rem);min-height:8rem;font-size:2.6rem;padding:.4rem 1rem}
+.j-geo .curio{font-size:2.2rem;margin-top:.7rem}
+.tv .j-geo main,.tv.tv .j-geo main{justify-content:flex-start}.j-geo .trilha{margin-top:1.4rem}.muitos.j-geo .trilha{margin-top:.4rem}
+.tv.tv .j-geo main .miuda,.tv .j-geo main .miuda{font-size:3.1rem;line-height:1.1}.j-geo .curio{font-size:2rem;line-height:1.15}
