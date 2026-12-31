@@ -229,3 +229,34 @@ header>b{margin-right:1.4rem;font-weight:800}
 .tv .aperta .pede{font-size:1.7rem}
 .tv .aperta{padding-top:1.4rem;padding-bottom:1.4rem}
 .tv .aperta .leve{font-size:1.5rem;padding:.7rem 1.3rem}
+
+/* Quiz */
+.j-quiz{--fundo:#10b3c4;--luz:#45cfdc;--texto:#20123a}
+.tv .fila .j-quiz{background:#8fe6ee}
+.tv .fila button{font-size:1.55rem;margin:0 .4rem}.fila{margin:0 -.4rem}
+.ops{display:flex;flex-wrap:wrap;margin:1.4rem -.7rem 0}
+.tv .ops .op{width:calc(50% - 1.4rem);margin:.7rem;min-height:7.6rem;padding:.6rem 1.6rem;border-radius:1.8rem;border:.4rem solid #fff;display:flex;align-items:center;text-align:left;font-size:2.7rem;font-weight:700;line-height:1.08;background:#fff;color:var(--tinta)}
+.tv .ops.tres .op{width:calc(100% - 1.4rem);min-height:6.6rem;font-size:3rem}
+.tv .ops.longas .op{font-size:2.2rem}
+.op b{width:4.8rem;height:4.8rem;line-height:5.1rem;border-radius:50%;text-align:center;color:#fff;flex:none;margin-right:1.4rem;font-size:3rem;font-weight:800}
+.op span{flex:1}
+.o0 b{background:#1456e0}.o1 b{background:#cf2436}.o2 b{background:#0b7a40}.o3 b{background:#7a2bd0}
+.tv .ops .boa{background:#0b7a40;color:#fff}.ops .boa b{background:#fff;color:#0b7a40}
+.tv .ops .ruim{opacity:.45}.tv .ops .ruim span{text-decoration:line-through}
+.j-quiz .vale{margin-right:1.2rem;font-size:2.4rem}
+.tv main .miuda{font-size:3.9rem}
+.curio{font-size:2.5rem;margin-top:1.2rem}
+.tv .muitos .ops .op{min-height:6rem}.tv .muitos .ops.tres .op{min-height:5.4rem}
+.mao .botoes .op{flex:1 1 90%;text-align:left;font-weight:700}
+/* nomes embaixo das fotos */
+.grade div{display:flex;flex-direction:column}
+.grade i{flex:1;height:auto}
+.grade b{display:block;text-align:center;color:var(--tinta);font-size:1.7rem;line-height:1.05;font-weight:700;padding-top:.3rem}
+.grade .mini{font-size:1.25rem}
+.com b{display:inline-block;background:#ffd23f;color:var(--tinta);border-radius:1.2rem;padding:0 1.4rem;font-weight:800}
+.tv .ops .apaga{opacity:.45}
+.tv .ops.tres .op{min-height:6rem;margin:.5rem .7rem}
+.j-quiz .rel{margin-top:.8rem}.j-quiz .rel>b{font-size:5.4rem;min-width:8rem}
+.j-quiz .sub{margin:.3rem 0}.curio:empty{display:none}
+.op span{overflow-wrap:break-word;word-wrap:break-word}.tv .j-quiz header{margin-bottom:.2rem}
+.tv .ops.tres .op{min-height:5.4rem;margin:.35rem .7rem;padding-top:.2rem;padding-bottom:.2rem;font-size:2.8rem}.ops.tres{margin-top:1rem}.tv .ops.tres .op b{width:4.2rem;height:4.2rem;line-height:4.5rem;font-size:2.6rem}
